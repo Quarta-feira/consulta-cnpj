@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
   /** @typedef {import('./fiscal-catalog.js').FiscalBase} FiscalBase */
-  /** @typedef {{documentRef: Document, catalog: FiscalBase[], convert: (input:string, rate:string, direction:string)=>string, copy: (text:string)=>Promise<void>}} FiscalDependencies */
+  /** @typedef {{documentRef: Document, catalog: FiscalBase[], convert: (input:string, rate:string, direction:string)=>string, copy: (text:string)=>Promise<void>, currentYear?: number}} FiscalDependencies */
   /** @typedef {{base: FiscalBase, year: number, value: string, reference: string, source: string, manual: boolean}} FiscalSelection */
   /** @param {FiscalDependencies} deps @param {string} id @returns {HTMLElement} */
   const fiscalElement = (deps, id) => deps.documentRef.getElementById(id);
@@ -81,15 +81,17 @@
       ? "Informado manualmente"
       : `R$ ${selected.value}`;
     const reference = fiscalElement(deps, "rateReference");
-    reference.textContent = selected.manual
-      ? "Sem cotação oficial cadastrada para este exercício."
-      : selected.source
-        ? ""
-        : selected.reference;
-    if (selected.source)
-      reference.appendChild(
+    if (selected.source) {
+      reference.textContent = "";
+      reference.replaceChildren(
         fiscalSourceLink(deps, selected.source, selected.reference),
       );
+    } else {
+      reference.replaceChildren();
+      reference.textContent = selected.manual
+        ? "Sem cotação oficial cadastrada para este exercício."
+        : selected.reference;
+    }
     configureFiscalFields(deps, selected);
   }
   /** @param {FiscalDependencies} deps @param {FiscalSelection} selected @returns {void} */
@@ -181,10 +183,19 @@
       copyFiscalResult(deps),
     );
   }
+  /** @param {FiscalBase} base @param {number} todayYear @returns {number} */
+  function defaultFiscalYear(base, todayYear) {
+    const baseYears = base.rates
+      .map((rate) => rate.year)
+      .sort((left, right) => right - left);
+    if (baseYears.includes(todayYear)) return todayYear;
+    return baseYears[0] ?? todayYear;
+  }
   /** @param {FiscalDependencies} deps @returns {void} */
   function populateFiscalYears(deps) {
-    const currentYear = fiscalValue(deps, "fiscalYear");
-    const years = new Set([2026]);
+    const selectedYear = fiscalValue(deps, "fiscalYear");
+    const todayYear = deps.currentYear ?? new Date().getFullYear();
+    const years = new Set([todayYear]);
     deps.catalog.forEach((base) =>
       base.rates.forEach((rate) => years.add(rate.year)),
     );
@@ -196,10 +207,14 @@
         option.textContent = String(year);
         return option;
       });
+    const base =
+      deps.catalog.find((item) => item.id === fiscalValue(deps, "fiscalBase")) ??
+      deps.catalog[0];
     fiscalElement(deps, "fiscalYear").replaceChildren(...options);
-    fiscalElement(deps, "fiscalYear").value = years.has(Number(currentYear))
-      ? currentYear
-      : String(options[0].value);
+    fiscalElement(deps, "fiscalYear").value =
+      selectedYear && years.has(Number(selectedYear))
+        ? selectedYear
+        : String(defaultFiscalYear(base, todayYear));
   }
   /** @param {FiscalDependencies} deps @returns {void} */
   function bindFiscalSelection(deps) {
@@ -215,6 +230,7 @@
   /** Inicializa a calculadora com dependências injetadas. Exemplo: initializeFiscalUi(dependencies).
    * @param {FiscalDependencies} deps @returns {void} */
   function initializeFiscalUi(deps) {
+    const selectedBase = fiscalValue(deps, "fiscalBase");
     const options = deps.catalog.map((base) => {
       const option = deps.documentRef.createElement("option");
       option.value = base.id;
@@ -222,6 +238,11 @@
       return option;
     });
     fiscalElement(deps, "fiscalBase").replaceChildren(...options);
+    fiscalElement(deps, "fiscalBase").value = deps.catalog.some(
+      (base) => base.id === selectedBase,
+    )
+      ? selectedBase
+      : deps.catalog[0].id;
     populateFiscalYears(deps);
     bindFiscalEvents(deps);
     renderFiscalReference(deps);

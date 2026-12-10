@@ -170,6 +170,13 @@
           value: "4,795",
           reference: "Tabela histórica local da UFIRB",
         },
+        {
+          year: 2027,
+          value: "5,1602",
+          source:
+            "https://diario-oficial.riobonito.rj.gov.br/wp-content/uploads/2026/11/Diario-Oficial-212-Assinado-Digitalmente.pdf#page=3",
+          reference: "Decreto 391/2026 • DOE 212, 19/11/2026, p. 3",
+        },
       ],
     },
     {
@@ -178,6 +185,13 @@
       location: "Maricá",
       scope: "Municipal",
       rates: [
+        {
+          year: 2027,
+          value: "230,28",
+          source:
+            "https://www.marica.rj.gov.br/wp-content/uploads/2026/08/DOM_101_13-08-2026_.pdf",
+          reference: "Decreto 531/2026 • DOM 101, 13/08/2026, art. 10",
+        },
         {
           year: 2026,
           value: "220,74",

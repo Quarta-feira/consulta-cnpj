@@ -67,7 +67,7 @@ test("catálogo identifica municípios e mantém fontes por exercício", () => {
     "Rio Bonito",
   );
   const rioBonito = catalog.find((base) => base.id === "ufir-rb");
-  assert.equal(rioBonito.rates.length, 26);
+  assert.equal(rioBonito.rates.length, 27);
   assert.deepEqual(
     rioBonito.rates.map((rate) => [rate.year, rate.value]),
     [
@@ -97,8 +97,11 @@ test("catálogo identifica municípios e mantém fontes por exercício", () => {
       [2023, "4,3190"],
       [2024, "4,5180"],
       [2025, "4,795"],
+      [2027, "5,1602"],
     ],
   );
+  const marica = catalog.find((base) => base.id === "ufima");
+  assert.equal(marica.rates.find((rate) => rate.year === 2027)?.value, "230,28");
   for (const base of catalog) {
     assert.equal(
       new Set(base.rates.map((rate) => rate.year)).size,

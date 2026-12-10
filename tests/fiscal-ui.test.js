@@ -9,22 +9,23 @@ const {
   FakeFiscalClipboard,
 } = require("./fiscal-fakes.js");
 
-function fiscalFixture() {
+function fiscalFixture(options = {}) {
   const documentRef = new FakeFiscalDocument();
   const clipboard = new FakeFiscalClipboard();
   const el = (id) => documentRef.getElementById(id);
   for (const [id, value] of [
-    ["fiscalBase", "ufir-rj"],
-    ["fiscalYear", "2026"],
+    ["fiscalBase", options.base ?? "ufir-rj"],
+    ["fiscalYear", options.year ?? "2026"],
     ["fiscalDirection", "to-real"],
     ["fiscalAmount", "100"],
   ])
     el(id).value = value;
   initializeFiscalUi({
     documentRef,
-    catalog,
+    catalog: options.catalog ?? catalog,
     convert: convertFiscal,
     copy: clipboard.writeText.bind(clipboard),
+    currentYear: options.currentYear ?? 2026,
   });
   return { el, clipboard };
 }
@@ -34,7 +35,8 @@ test("inicialização calcula, mostra fonte e permite copiar", async () => {
   assert.equal(el("fiscalResult").textContent, "R$ 496,04");
   assert.equal(el("manualFields").hidden, true);
   assert.equal(el("fiscalCatalog").children.length, 4);
-  assert.equal(el("fiscalYear").children.length, 27);
+  assert.equal(el("fiscalYear").children.length, 28);
+  assert.equal(el("fiscalYear").children[0].value, "2027");
   assert.equal(el("fiscalYear").children.at(-1).value, "2000");
   assert.match(el("rateReference").children[0].href, /tjrj/);
   await el("copyCalculation").click();
@@ -43,6 +45,40 @@ test("inicialização calcula, mostra fonte e permite copiar", async () => {
   clipboard.fail = true;
   await el("copyCalculation").click();
   assert.match(el("copyFeedback").textContent, /bloqueou/);
+});
+
+test("ano padrão seleciona o ano atual quando disponível ou o último disponível da base", () => {
+  const in2026 = fiscalFixture({ base: "", year: "", currentYear: 2026 });
+  assert.equal(in2026.el("fiscalBase").value, "ufir-rj");
+  assert.equal(in2026.el("fiscalYear").value, "2026");
+  assert.equal(in2026.el("fiscalResult").textContent, "R$ 496,04");
+
+  const in2025 = fiscalFixture({ base: "", year: "", currentYear: 2025 });
+  assert.equal(in2025.el("fiscalYear").value, "2025");
+  assert.equal(in2025.el("fiscalResult").textContent, "R$ 475,08");
+
+  const in2027Fallback = fiscalFixture({ base: "", year: "", currentYear: 2027 });
+  assert.equal(in2027Fallback.el("fiscalYear").value, "2026");
+  assert.equal(in2027Fallback.el("fiscalResult").textContent, "R$ 496,04");
+
+  const in2028Fallback = fiscalFixture({ base: "", year: "", currentYear: 2028 });
+  assert.equal(in2028Fallback.el("fiscalYear").value, "2026");
+  assert.equal(in2028Fallback.el("fiscalYear").children[0].value, "2028");
+
+  const maricaIn2027 = fiscalFixture({
+    base: "ufima",
+    year: "",
+    currentYear: 2027,
+  });
+  assert.equal(maricaIn2027.el("fiscalYear").value, "2027");
+  assert.equal(maricaIn2027.el("fiscalResult").textContent, "R$ 23.028,00");
+
+  const customIn2026 = fiscalFixture({
+    base: "custom",
+    year: "",
+    currentYear: 2026,
+  });
+  assert.equal(customIn2026.el("fiscalYear").value, "2026");
 });
 
 test("trocar ano ou valor invalida o resultado e não reutiliza cotação", () => {
@@ -76,7 +112,7 @@ test("Rio Bonito exige cotação e referência próprias e registra cálculo man
   assert.match(el("fiscalResult").textContent, /^40,000000/);
 });
 
-test("UFIRB usa a série da tabela em 2024 e 2025", () => {
+test("UFIRB usa a série da tabela em 2024, 2025 e 2027", () => {
   const { el } = fiscalFixture();
   el("fiscalBase").value = "ufir-rb";
   el("fiscalYear").value = "2024";
@@ -92,6 +128,11 @@ test("UFIRB usa a série da tabela em 2024 e 2025", () => {
     el("rateReference").textContent,
     "Tabela histórica local da UFIRB",
   );
+  el("fiscalYear").value = "2027";
+  el("fiscalYear").dispatchEvent({ type: "change" });
+  el("fiscalForm").dispatchEvent(new Event("submit"));
+  assert.equal(el("fiscalResult").textContent, "R$ 516,02");
+  assert.match(el("rateReference").children[0].href, /riobonito\.rj\.gov\.br/);
 });
 
 test("ano sem fonte e base personalizada ficam no modo manual", () => {

@@ -21,12 +21,12 @@ Sem backend, cadastro, banco de dados ou dependências de execução.
 
 Funciona 100% offline e converte unidades fiscais para reais ou reais para unidades (vírgula decimal, como `1.250,50`). Os cálculos usam inteiros `BigInt` preservando até seis casas decimais e arredondam apenas o resultado final (metade para cima).
 
-| Base            | Localidade               | Exercícios cadastrados   |
-| --------------- | ------------------------ | ------------------------ |
-| UFIR-RJ         | Estado do Rio de Janeiro | 2024, 2025, 2026         |
-| UFIR-RB / UFIRB | Rio Bonito               | 2000 a 2025; 2026 manual |
-| UFIMA           | Maricá                   | 2024, 2025, 2026         |
-| UFIR-Q          | Queimados                | 2026                     |
+| Base            | Localidade               | Exercícios cadastrados         |
+| --------------- | ------------------------ | ------------------------------ |
+| UFIR-RJ         | Estado do Rio de Janeiro | 2024, 2025, 2026               |
+| UFIR-RB / UFIRB | Rio Bonito               | 2000 a 2025, 2027; 2026 manual |
+| UFIMA           | Maricá                   | 2024, 2025, 2026, 2027         |
+| UFIR-Q          | Queimados                | 2026                           |
 
 - As referências de cada valor ficam em `js/fiscal-catalog.js` e aparecem na interface (exercícios sem cotação ou bases personalizadas permitem informar valor e referência manualmente).
 - A conversão não substitui o cálculo completo de tributos nem inclui multas, juros ou descontos.
