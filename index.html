@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Consulta gratuita de dados públicos de CNPJ, empresas e sócios."
+    />
+    <title>Consulta CNPJ</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23087443%22/><path d=%22M18 18h28v8H26v12h20v8H18z%22 fill=%22white%22/></svg>"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/workspace.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#inputTitle">Ir para a consulta</a>
+    <main class="page-shell">
+      <div class="site-header">
+        <a class="brand" href="index.html"
+          ><span class="brand-mark" aria-hidden="true">C</span> Consulta &
+          cálculo</a
+        >
+        <nav class="site-nav" aria-label="Ferramentas">
+          <a href="index.html" aria-current="page">Consulta CNPJ</a>
+          <a href="calculadora.html">Calculadora fiscal</a>
+        </nav>
+      </div>
+      <header class="hero">
+        <div>
+          <span class="eyebrow">CONSULTA PÚBLICA E GRATUITA</span>
+          <h1>Conheça a empresa.<br />Confira os dados.</h1>
+          <p class="hero-copy">
+            Cole uma lista de CNPJs. A consulta acontece no seu navegador e usa
+            fontes públicas. Se uma fonte falhar, tentamos a próxima.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button
+            class="theme-toggle"
+            id="themeToggle"
+            type="button"
+            aria-pressed="false"
+          >
+            <span class="theme-icon" aria-hidden="true">☾</span>
+            <span class="theme-label">Tema escuro</span>
+          </button>
+          <span class="environment-badge" id="environmentBadge"
+            >Página estática</span
+          >
+        </div>
+      </header>
+
+      <noscript>
+        <p class="notice error-notice">
+          Esta página precisa de JavaScript para consultar os CNPJs.
+        </p>
+      </noscript>
+
+      <section class="card input-card" aria-labelledby="inputTitle">
+        <div class="section-heading">
+          <div>
+            <span class="step">1</span>
+            <h2 id="inputTitle">Informe os CNPJs</h2>
+          </div>
+          <button
+            id="inputToggle"
+            class="text-button collapse-toggle"
+            type="button"
+            aria-expanded="true"
+            aria-controls="inputEditor"
+          >
+            Recolher
+          </button>
+        </div>
+        <div id="inputEditor">
+          <div class="editor-actions">
+            <button id="organizeInput" class="text-button" type="button">
+              Organizar lista
+            </button>
+            <button id="loadSamples" class="text-button" type="button">
+              Carregar exemplos
+            </button>
+          </div>
+          <label class="sr-only" for="cnpjs">Lista de CNPJs</label>
+          <textarea
+            id="cnpjs"
+            rows="5"
+            spellcheck="false"
+            aria-describedby="cnpjHint inputProblems"
+            placeholder="Um CNPJ por linha, com ou sem máscara&#10;00.000.000/0001-91&#10;00.000.000/E08G-12"
+          ></textarea>
+          <label class="analysis-option" for="deepAnalysis">
+            <input id="deepAnalysis" type="checkbox" />
+            <span>
+              <strong>Análise profunda</strong>
+              <small
+                >Consulta todas as fontes compatíveis e compara os resultados. É
+                mais lenta.</small
+              >
+            </span>
+          </label>
+          <p class="field-hint" id="cnpjHint">
+            Aceita CNPJs numéricos e alfanuméricos separados por linhas,
+            espaços, vírgulas ou ponto e vírgula. Duplicados são ignorados.
+          </p>
+          <p id="inputProblems" class="input-problems" aria-live="polite"></p>
+          <span class="key-hint">Ctrl + Enter para consultar</span>
+        </div>
+        <div class="input-footer">
+          <div id="inputStats" class="input-stats" aria-live="polite">
+            Nenhum CNPJ informado
+          </div>
+          <div class="button-row">
+            <button id="clearInput" class="button secondary" type="button">
+              Limpar
+            </button>
+            <button id="run" class="button primary" type="button">
+              Consultar CNPJs
+            </button>
+            <button id="stop" class="button danger" type="button" disabled>
+              Interromper
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card progress-card" aria-labelledby="progressTitle">
+        <div class="progress-heading">
+          <div>
+            <span class="step">2</span>
+            <h2 id="progressTitle">Progresso da consulta</h2>
+          </div>
+          <strong id="progressText">0 / 0</strong>
+        </div>
+        <div
+          class="progress-track"
+          role="progressbar"
+          aria-label="Consultas concluídas"
+          aria-valuemin="0"
+          aria-valuemax="0"
+          aria-valuenow="0"
+          id="progressTrack"
+        >
+          <div id="progressBar" class="progress-value"></div>
+        </div>
+        <p id="currentActivity" class="current-activity" aria-live="polite">
+          Aguardando uma consulta.
+        </p>
+        <div class="progress-details">
+          <span id="sourceProgress">Fontes: —</span>
+          <span id="progressTiming"
+            >Decorrido: 00:00 · Restante estimado: —</span
+          >
+        </div>
+        <div id="summary" class="metrics"></div>
+      </section>
+
+      <section class="card" aria-labelledby="companiesTitle">
+        <div class="section-heading results-heading">
+          <div>
+            <span class="step">3</span>
+            <h2 id="companiesTitle">Empresas</h2>
+          </div>
+          <div class="heading-actions">
+            <button
+              id="downloadCompanies"
+              class="button secondary"
+              type="button"
+              disabled
+            >
+              Baixar empresas.csv
+            </button>
+            <button
+              id="downloadAudit"
+              class="button secondary"
+              type="button"
+              disabled
+            >
+              Baixar auditoria-fontes.csv
+            </button>
+          </div>
+        </div>
+        <div class="table-shell">
+          <table id="companiesTable">
+            <colgroup>
+              <col class="company-col-cnpj" />
+              <col class="company-col-name" />
+              <col class="company-col-status" />
+              <col class="company-col-location" />
+              <col class="company-col-partners" />
+              <col class="company-col-source" />
+              <col class="company-col-result" />
+              <col class="company-col-actions" />
+              <col class="company-col-details" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">CNPJ</th>
+                <th scope="col">Razão social</th>
+                <th scope="col">Situação</th>
+                <th scope="col">Município / UF</th>
+                <th scope="col">Sócios</th>
+                <th scope="col">Fonte</th>
+                <th scope="col">Resultado</th>
+                <th scope="col">Ações</th>
+                <th scope="col">Detalhes</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p id="companiesEmpty" class="empty-state">
+            Sua consulta começa acima.<br />Informe os CNPJs para ver empresas,
+            situação cadastral e fontes.
+          </p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="partnersTitle">
+        <div class="section-heading results-heading">
+          <div>
+            <span class="step">4</span>
+            <h2 id="partnersTitle">Sócios e administradores</h2>
+          </div>
+          <div class="heading-actions">
+            <button
+              id="partnersToggle"
+              class="text-button collapse-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="partnersBody"
+            >
+              Mostrar sócios
+            </button>
+            <button
+              id="downloadPartners"
+              class="button secondary"
+              type="button"
+              disabled
+            >
+              Baixar socios.csv
+            </button>
+          </div>
+        </div>
+        <div id="partnersBody" hidden>
+          <div class="table-shell">
+            <table id="partnersTable">
+              <thead>
+                <tr>
+                  <th scope="col">CNPJ</th>
+                  <th scope="col">Empresa</th>
+                  <th scope="col">Nome</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">Qualificação</th>
+                  <th scope="col">Entrada</th>
+                  <th scope="col">Fonte</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <p id="partnersEmpty" class="empty-state">
+              Nenhum quadro societário consultado.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="notice" aria-label="Informações importantes">
+        <strong>Sobre os dados</strong>
+        <p>
+          As informações vêm de OpenCNPJ, BrasilAPI, Minha Receita e CNPJ.ws,
+          conforme compatibilidade e disponibilidade. Podem estar desatualizadas
+          ou indisponíveis e não substituem um comprovante oficial da Receita
+          Federal.
+        </p>
+        <p id="localNotice" hidden>
+          A página foi aberta diretamente do disco. Isso é suportado, mas, se
+          uma fonte bloquear a origem local, sirva estes mesmos arquivos por
+          HTTP.
+        </p>
+      </aside>
+
+      <a class="tool-link" href="calculadora.html"
+        ><span
+          ><strong>Precisa converter unidades fiscais?</strong
+          ><small
+            >Calcule UFIR-RJ e bases municipais do Rio de Janeiro em
+            reais.</small
+          ></span
+        ><span aria-hidden="true">↗</span></a
+      >
+      <footer>
+        Consulta pública, sem cadastro. Use dados de pessoas físicas com
+        responsabilidade.
+      </footer>
+    </main>
+
+    <script src="js/cnpj.js"></script>
+    <script src="js/official-links.js"></script>
+    <script src="js/collapsible.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/result-model.js"></script>
+    <script src="js/multi-source-model.js"></script>
+    <script src="js/request.js"></script>
+    <script src="js/source-policy.js"></script>
+    <script src="js/progress-estimator.js"></script>
+    <script src="js/csv.js"></script>
+    <script src="js/conflict-view.js"></script>
+    <script src="js/sources/receita-open-data.js"></script>
+    <script src="js/sources/opencnpj.js"></script>
+    <script src="js/sources/brasilapi.js"></script>
+    <script src="js/sources/minhareceita.js"></script>
+    <script src="js/sources/cnpjws.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/input-assist.js"></script>
+    <script src="js/input-assist-app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Converta UFIR-RJ, UFIR-RB de Rio Bonito, UFIMA e UFIR-Q em reais, com referência por exercício."
+    />
+    <title>Calculadora fiscal | Consulta & cálculo</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23087443%22/><path d=%22M18 18h28v8H26v12h20v8H18z%22 fill=%22white%22/></svg>"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/workspace.css" />
+    <link rel="stylesheet" href="css/calculator.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#fiscalBase">Ir para a calculadora</a>
+    <main class="page-shell">
+      <div class="site-header">
+        <a class="brand" href="index.html"
+          ><span class="brand-mark" aria-hidden="true">C</span> Consulta &
+          cálculo</a
+        >
+        <nav class="site-nav" aria-label="Ferramentas">
+          <a href="index.html">Consulta CNPJ</a
+          ><a href="calculadora.html" aria-current="page">Calculadora fiscal</a>
+        </nav>
+      </div>
+      <header class="hero">
+        <div>
+          <span class="eyebrow">UNIDADES FISCAIS · RIO DE JANEIRO</span>
+          <h1>Da unidade fiscal<br />ao valor em reais.</h1>
+          <p class="hero-copy">
+            Escolha a base e o exercício. Converta quantidades em reais ou
+            descubra quantas unidades correspondem a um valor.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button
+            class="theme-toggle"
+            id="themeToggle"
+            type="button"
+            aria-pressed="false"
+          >
+            <span class="theme-icon" aria-hidden="true">☾</span
+            ><span class="theme-label">Tema escuro</span></button
+          ><span class="environment-badge">Cálculo local</span>
+        </div>
+      </header>
+      <noscript
+        ><p class="notice error-notice">
+          Ative o JavaScript para usar a calculadora.
+        </p></noscript
+      >
+      <div class="calculator-layout">
+        <section class="card input-card" aria-labelledby="calculatorTitle">
+          <div class="section-heading">
+            <div>
+              <span class="step">1</span>
+              <h2 id="calculatorTitle">Configure o cálculo</h2>
+            </div>
+          </div>
+          <form id="fiscalForm" novalidate>
+            <div class="fiscal-fields">
+              <label class="full-field" for="fiscalBase"
+                >Base de cálculo<select id="fiscalBase"></select
+              ></label>
+              <label for="fiscalYear"
+                >Exercício<select id="fiscalYear"></select
+              ></label>
+              <label for="fiscalDirection"
+                >Converter<select id="fiscalDirection">
+                  <option value="to-real">Unidades → reais</option>
+                  <option value="to-unit">Reais → unidades</option>
+                </select></label
+              >
+            </div>
+            <div id="manualFields" class="manual-fields" hidden>
+              <p id="manualNotice"></p>
+              <label for="manualRate"
+                >Valor de uma unidade em R$<input
+                  id="manualRate"
+                  inputmode="decimal"
+                  placeholder="Ex.: 4,9604"
+                  aria-describedby="decimalHint"
+              /></label>
+              <label for="manualReference"
+                >Referência do valor informado<input
+                  id="manualReference"
+                  maxlength="240"
+                  placeholder="Ex.: Decreto municipal, número e data"
+              /></label>
+            </div>
+            <label class="amount-label" for="fiscalAmount" id="amountLabel"
+              >Quantidade de unidades</label
+            >
+            <input
+              id="fiscalAmount"
+              class="amount-input"
+              inputmode="decimal"
+              value="100"
+              aria-describedby="decimalHint fiscalError"
+            />
+            <p class="field-hint" id="decimalHint">
+              Use vírgula para decimais e ponto para milhares. Até 6 casas
+              decimais.
+            </p>
+            <p id="fiscalError" class="input-problems" role="alert"></p>
+            <button class="button primary calculate-button" type="submit">
+              Calcular conversão <span aria-hidden="true">→</span>
+            </button>
+          </form>
+        </section>
+        <section class="card fiscal-result" aria-labelledby="resultTitle">
+          <span class="eyebrow" id="resultTitle">RESULTADO DA CONVERSÃO</span>
+          <div id="resultRegion" aria-live="polite" aria-atomic="true">
+            <output id="fiscalResult">—</output>
+            <p id="fiscalFormula">Informe os valores para calcular.</p>
+          </div>
+          <dl class="rate-details">
+            <dt>Localidade</dt>
+            <dd id="rateLocation">—</dd>
+            <dt>Valor da unidade</dt>
+            <dd id="rateValue">—</dd>
+            <dt>Exercício</dt>
+            <dd id="rateYear">—</dd>
+            <dt>Referência</dt>
+            <dd id="rateReference">—</dd>
+          </dl>
+          <p id="resultPrecision" class="field-hint">
+            Reais com 2 casas; unidades com 6. Arredondamento apenas no
+            resultado.
+          </p>
+          <button
+            id="copyCalculation"
+            class="button secondary"
+            type="button"
+            disabled
+          >
+            Copiar cálculo
+          </button>
+          <p id="copyFeedback" class="field-hint" role="status"></p>
+        </section>
+      </div>
+      <section class="card" aria-labelledby="catalogTitle">
+        <div class="section-heading">
+          <div>
+            <span class="step">2</span>
+            <h2 id="catalogTitle">Referências disponíveis</h2>
+          </div>
+          <span class="field-hint">Pesquisa em 06/09/2026</span>
+        </div>
+        <p class="catalog-intro">
+          Valores do exercício selecionado. Cada município define sua própria
+          unidade.
+        </p>
+        <div id="fiscalCatalog" class="catalog-grid"></div>
+      </section>
+      <aside class="notice">
+        <strong>O que este cálculo considera</strong>
+        <p>
+          A conversão multiplica ou divide pelo valor de uma unidade fiscal. Não
+          inclui juros, multas, descontos ou regras de um tributo específico. A
+          tabela é revisada manualmente; anos sem referência exigem cotação
+          informada por você.
+        </p>
+      </aside>
+      <footer>Consulta & cálculo · Ferramentas públicas, sem cadastro.</footer>
+    </main>
+    <script src="js/theme.js"></script>
+    <script src="js/fiscal-catalog.js"></script>
+    <script src="js/fiscal-math.js"></script>
+    <script src="js/fiscal-ui.js"></script>
+    <script src="js/fiscal-app.js"></script>
+  </body>
+</html>

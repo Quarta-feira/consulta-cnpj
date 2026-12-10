@@ -1,0 +1,13 @@
+{
+  "name": "consulta-cnpj-estatica",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Consulta estática de CNPJ em fontes públicas",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

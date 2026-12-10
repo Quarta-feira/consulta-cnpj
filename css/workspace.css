@@ -1,0 +1,179 @@
+/* Shared navigation keeps both tools recognizable when switching pages. */
+.page-shell {
+  padding-top: 24px;
+}
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 22px;
+  margin-bottom: 38px;
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  text-decoration: none;
+  color: var(--text);
+  letter-spacing: -0.03em;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 17px;
+}
+.site-nav {
+  display: flex;
+  gap: 5px;
+  padding: 4px;
+  background: var(--secondary);
+  border-radius: 12px;
+}
+.site-nav a {
+  padding: 10px 16px;
+  border-radius: 8px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+.site-nav a[aria-current="page"] {
+  color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 2px 5px var(--shadow);
+}
+.site-nav a:hover {
+  color: var(--primary);
+}
+.hero {
+  padding: 6px 0 16px;
+}
+.hero h1 {
+  max-width: 720px;
+  letter-spacing: -0.045em;
+  font-weight: 750;
+}
+.hero-copy {
+  max-width: 640px;
+}
+.hero-actions {
+  flex-direction: column;
+  align-items: flex-end;
+}
+.environment-badge {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+}
+.card {
+  box-shadow: 0 3px 12px var(--shadow);
+  border-radius: 18px;
+}
+.input-card {
+  border-top: 3px solid var(--primary);
+}
+.step {
+  background: var(--secondary);
+  color: var(--primary);
+  border-radius: 50%;
+  font-size: 0.78rem;
+}
+textarea {
+  background: var(--surface-soft);
+  line-height: 1.65;
+}
+.editor-actions {
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.input-problems {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--notice);
+  color: var(--notice-text);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.input-problems:empty {
+  display: none;
+}
+.key-hint {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.progress-card {
+  background: var(--surface-soft);
+}
+.empty-state {
+  padding: 28px 12px;
+  line-height: 1.7;
+}
+.tool-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px;
+  margin: 24px 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+.tool-link:hover {
+  border-color: var(--primary);
+}
+.tool-link small {
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
+  line-height: 1.5;
+}
+.tool-link > span:last-child {
+  font-size: 1.6rem;
+  color: var(--primary);
+}
+.skip-link {
+  position: absolute;
+  top: -100px;
+  padding: 12px;
+  background: var(--surface);
+  color: var(--text);
+  z-index: 10;
+}
+.skip-link:focus {
+  top: 10px;
+}
+@media (max-width: 720px) {
+  .site-header {
+    align-items: stretch;
+    flex-direction: column;
+    margin-bottom: 24px;
+    gap: 16px;
+  }
+  .site-nav a {
+    flex: 1;
+    text-align: center;
+    padding-inline: 10px;
+  }
+  .hero-actions {
+    flex-direction: row;
+    align-items: center;
+  }
+  .hero h1 {
+    font-size: 2.2rem;
+  }
+  .key-hint {
+    display: none;
+  }
+}
