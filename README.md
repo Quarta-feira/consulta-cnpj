@@ -17,6 +17,23 @@ Sem backend, cadastro, banco de dados ou dependências de execução.
   - `auditoria-fontes.csv` com todos os valores observados por fonte (`confirmado`, `divergente` ou `exclusivo`).
 - **Tema claro/escuro** com detecção automática da preferência do sistema.
 
+#### Quando usar cada modo de consulta?
+
+Os dois exemplos usam o CNPJ fictício `99.999.999/0001-91` e respostas simuladas.
+
+**Consulta padrão.** Deixe **Análise profunda** desmarcada quando bastar a primeira resposta válida. Se a OpenCNPJ retornar HTTP 429 (limite de requisições), o app tenta a BrasilAPI. Neste exemplo, a BrasilAPI responde com `BAIXADA` e a consulta automática termina. Para comparar o resultado com outras fontes, clique em **Consultar outras**.
+
+**Análise profunda.** Marque essa opção para comparar todas as fontes compatíveis. A consulta pode demorar mais. Neste cenário, a OpenCNPJ informa `ATIVA` e a BrasilAPI informa `BAIXADA`. Veja o recorte de `auditoria-fontes.csv` para a situação cadastral:
+
+| fonte     | qualidade | campo    | valor_observado | valor_consolidado | situacao   |
+| --------- | --------- | -------- | --------------- | ----------------- | ---------- |
+| OpenCNPJ  | 1         | situacao | ATIVA           | ATIVA             | divergente |
+| BrasilAPI | 4         | situacao | BAIXADA         | ATIVA             | divergente |
+
+Na consulta padrão, a ordem de fallback define qual API compatível o app tenta primeiro. Na comparação, o menor número na coluna `qualidade` indica a maior prioridade. Por isso, o app adota `ATIVA` da OpenCNPJ (1). Como as fontes discordam, **as duas linhas** recebem a marca `divergente`.
+
+Para a situação cadastral, `exclusivo` indica que só uma fonte informou o valor. Já `confirmado` indica que duas ou mais fontes retornaram valores equivalentes, sem divergência. Isso não garante que as bases sejam independentes ou que os dados estejam atualizados.
+
 ### Calculadora fiscal (`calculadora.html`)
 
 Funciona 100% offline e converte unidades fiscais para reais ou reais para unidades (vírgula decimal, como `1.250,50`). Os cálculos usam inteiros `BigInt` preservando até seis casas decimais e arredondam apenas o resultado final (metade para cima).
