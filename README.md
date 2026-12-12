@@ -1,6 +1,6 @@
 # Consulta CNPJ
 
-Aplicação web estática para consultar um ou vários CNPJs em APIs públicas, exibir dados cadastrais e quadro societário, comparar fontes e exportar os resultados em CSV. Inclui também uma calculadora local de unidades fiscais do Rio de Janeiro.
+Aplicação web estática para consultar um ou vários CNPJs em APIs públicas, exibir dados cadastrais e quadro societário, comparar fontes e exportar os resultados em CSV. Inclui também uma calculadora local de unidades fiscais estaduais e municipais.
 
 Sem backend, cadastro, banco de dados ou dependências de execução.
 
@@ -36,17 +36,11 @@ Para a situação cadastral, `exclusivo` indica que só uma fonte informou o val
 
 ### Calculadora fiscal (`calculadora.html`)
 
-Funciona 100% offline e converte unidades fiscais para reais ou reais para unidades (vírgula decimal, como `1.250,50`). Os cálculos usam inteiros `BigInt` preservando até seis casas decimais e arredondam apenas o resultado final (metade para cima).
+Selecione o **estado**, a **unidade fiscal** e o **exercício**. A calculadora abre na UFIR-RJ. Para comparar localidades, escolha **Todos os estados** e clique em **Usar unidade** no cartão desejado. A troca preserva o exercício e a quantidade. Anos marcados como **manual** exigem uma cotação e uma referência.
 
-| Base            | Localidade               | Exercícios cadastrados         |
-| --------------- | ------------------------ | ------------------------------ |
-| UFIR-RJ         | Estado do Rio de Janeiro | 2024, 2025, 2026               |
-| UFIR-RB / UFIRB | Rio Bonito               | 2000 a 2025, 2027; 2026 manual |
-| UFIMA           | Maricá                   | 2024, 2025, 2026, 2027         |
-| UFIR-Q          | Queimados                | 2026                           |
+A [lista de unidades fiscais](unidades-fiscais.md) mostra os anos disponíveis, as fontes e as ressalvas sobre a série de Rio Bonito.
 
-- As referências de cada valor ficam em `js/fiscal-catalog.js` e aparecem na interface (exercícios sem cotação ou bases personalizadas permitem informar valor e referência manualmente).
-- A conversão não substitui o cálculo completo de tributos nem inclui multas, juros ou descontos.
+A conversão funciona offline nos dois sentidos e aceita vírgula decimal, como `1.250,50`. O cálculo usa inteiros `BigInt`, preserva até seis casas decimais e arredonda apenas o resultado final (metade para cima). Não inclui juros, multas, descontos ou outras regras de tributos.
 
 ## Como usar localmente
 

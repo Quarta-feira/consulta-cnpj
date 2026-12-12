@@ -7,6 +7,17 @@ class FakeFiscalElement {
     this.children = [];
     this.attributes = {};
   }
+  /** @returns {string} */
+  get textContent() {
+    return this.children.length
+      ? this.children.map((child) => child.textContent).join("")
+      : this.text;
+  }
+  /** @param {string} value */
+  set textContent(value) {
+    this.text = value;
+    this.children = [];
+  }
   addEventListener(name, callback) {
     this.listeners[name] = callback;
   }
@@ -14,6 +25,7 @@ class FakeFiscalElement {
     this.children.push(child);
   }
   replaceChildren(...children) {
+    this.text = "";
     this.children = children;
   }
   dispatchEvent(event) {
@@ -26,6 +38,7 @@ class FakeFiscalElement {
     this.focused = true;
   }
   click() {
+    if (this.disabled) return;
     this.clicked = true;
     return this.listeners.click?.();
   }

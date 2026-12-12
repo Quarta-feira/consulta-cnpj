@@ -36,19 +36,43 @@
     link.rel = "noopener noreferrer";
     return link;
   }
+  /** @param {FiscalBase} base @returns {string} */
+  function fiscalLocality(base) {
+    return base.state ? `${base.location} (${base.state})` : base.location;
+  }
+  /** @param {FiscalDependencies} deps @param {FiscalBase} base @returns {HTMLButtonElement} */
+  function fiscalBaseButton(deps, base) {
+    const button = deps.documentRef.createElement("button");
+    button.type = "button";
+    button.className = "button secondary catalog-choice";
+    button.disabled = base.id === fiscalValue(deps, "fiscalBase");
+    button.textContent = button.disabled ? "Selecionada" : "Usar unidade";
+    button.setAttribute(
+      "aria-label",
+      `${button.textContent} · ${base.symbol} · ${fiscalLocality(base)}`,
+    );
+    button.addEventListener("click", () => {
+      fiscalElement(deps, "fiscalBase").value = base.id;
+      changeFiscalUnit(deps);
+      const manual = !fiscalElement(deps, "manualFields").hidden;
+      fiscalElement(deps, manual ? "manualRate" : "fiscalAmount").focus();
+    });
+    return button;
+  }
   /** @param {FiscalDependencies} deps @param {FiscalBase} base @param {number} year @returns {HTMLElement} */
   function fiscalCatalogCard(deps, base, year) {
     const rate = base.rates.find((item) => item.year === year);
     const card = deps.documentRef.createElement("article");
     card.className = "catalog-item";
     appendFiscalFacts(deps, card, [
-      ["span", base.scope],
+      ["span", `${base.state} · ${base.scope}`],
       ["h3", base.symbol],
       ["p", base.location],
       ["strong", rate ? `R$ ${rate.value}` : "Cotação manual"],
       ["p", `Exercício ${year}`],
     ]);
-    card.appendChild(fiscalCatalogSource(deps, base, year));
+    card.appendChild(fiscalCatalogSource(deps, base, rate));
+    card.appendChild(fiscalBaseButton(deps, base));
     return card;
   }
   /** @param {FiscalDependencies} deps @param {HTMLElement} card @param {string[][]} facts @returns {void} */
@@ -60,26 +84,35 @@
       card.appendChild(element);
     }
   }
-  /** @param {FiscalDependencies} deps @param {FiscalBase} base @param {number} year @returns {HTMLElement} */
-  function fiscalCatalogSource(deps, base, year) {
-    const rate = base.rates.find((item) => item.year === year);
-    if (rate?.source)
-      return fiscalSourceLink(deps, rate.source, "Consultar fonte ↗");
+  /** @param {FiscalDependencies} deps @param {FiscalBase} base @param {FiscalBase["rates"][number] | undefined} rate @returns {HTMLElement} */
+  function fiscalCatalogSource(deps, base, rate) {
+    if (rate?.source) {
+      const link = fiscalSourceLink(deps, rate.source, "Consultar fonte ↗");
+      link.setAttribute(
+        "aria-label",
+        `Consultar fonte de ${fiscalLocality(base)} em ${rate.year}`,
+      );
+      return link;
+    }
     const label = deps.documentRef.createElement("span");
     label.className = "field-hint";
-    label.textContent = rate
-      ? rate.reference
-      : "Sem valor cadastrado para este exercício";
+    label.textContent =
+      rate?.reference ?? "Sem valor cadastrado para este exercício";
     return label;
   }
   /** @param {FiscalDependencies} deps @returns {void} */
   function renderFiscalReference(deps) {
     const selected = fiscalSelection(deps);
-    fiscalElement(deps, "rateLocation").textContent = selected.base.location;
+    fiscalElement(deps, "rateLocation").textContent = fiscalLocality(
+      selected.base,
+    );
     fiscalElement(deps, "rateYear").textContent = String(selected.year);
-    fiscalElement(deps, "rateValue").textContent = selected.manual
-      ? "Informado manualmente"
-      : `R$ ${selected.value}`;
+    configureFiscalFields(deps, selected);
+    if (selected.manual) {
+      clearManualSummary(deps);
+      return;
+    }
+    fiscalElement(deps, "rateValue").textContent = `R$ ${selected.value}`;
     const reference = fiscalElement(deps, "rateReference");
     if (selected.source) {
       reference.textContent = "";
@@ -88,29 +121,34 @@
       );
     } else {
       reference.replaceChildren();
-      reference.textContent = selected.manual
-        ? "Sem cotação oficial cadastrada para este exercício."
-        : selected.reference;
+      reference.textContent = selected.reference;
     }
-    configureFiscalFields(deps, selected);
   }
   /** @param {FiscalDependencies} deps @param {FiscalSelection} selected @returns {void} */
   function configureFiscalFields(deps, selected) {
     fiscalElement(deps, "manualFields").hidden = !selected.manual;
+    const reason = `Sem valor cadastrado para ${selected.base.symbol} em ${selected.year}.`;
     fiscalElement(deps, "manualNotice").textContent =
-      `Sem valor cadastrado para ${selected.base.symbol} em ${selected.year}. Informe a cotação e sua referência. O resultado será identificado como manual.`;
+      `${reason} Informe a cotação e sua referência. O resultado será identificado como manual.`;
     fiscalElement(deps, "amountLabel").textContent =
       fiscalValue(deps, "fiscalDirection") === "to-real"
         ? "Quantidade de unidades"
         : "Valor em reais";
     fiscalElement(deps, "fiscalCatalog").replaceChildren(
-      ...deps.catalog
+      ...visibleFiscalBases(deps)
         .filter((base) => base.id !== "custom")
         .map((base) => fiscalCatalogCard(deps, base, selected.year)),
     );
   }
   /** @param {FiscalDependencies} deps @returns {void} */
+  function clearManualSummary(deps) {
+    fiscalElement(deps, "rateValue").textContent = "Informado manualmente";
+    fiscalElement(deps, "rateReference").textContent =
+      "Sem cotação oficial cadastrada para este exercício.";
+  }
+  /** @param {FiscalDependencies} deps @returns {void} */
   function clearFiscalResult(deps) {
+    if (!fiscalElement(deps, "manualFields").hidden) clearManualSummary(deps);
     fiscalElement(deps, "fiscalResult").textContent = "—";
     fiscalElement(deps, "fiscalFormula").textContent =
       "Valores alterados. Calcule para atualizar o resultado.";
@@ -167,6 +205,7 @@
     return ["fiscalResult", "fiscalFormula", "rateLocation", "rateReference"]
       .map((id) => fiscalElement(deps, id).textContent)
       .concat(fiscalSelection(deps).source)
+      .filter(Boolean)
       .join("\n");
   }
   /** @param {FiscalDependencies} deps @returns {void} */
@@ -191,62 +230,150 @@
     if (baseYears.includes(todayYear)) return todayYear;
     return baseYears[0] ?? todayYear;
   }
+  /** @type {Record<string, string>} */
+  const stateNames = {
+    AL: "Alagoas",
+    AM: "Amazonas",
+    CE: "Ceará",
+    ES: "Espírito Santo",
+    MG: "Minas Gerais",
+    PI: "Piauí",
+    RJ: "Rio de Janeiro",
+    RS: "Rio Grande do Sul",
+    SC: "Santa Catarina",
+    SP: "São Paulo",
+  };
+  /** @param {FiscalDependencies} deps @param {string} value @param {string} label @returns {HTMLOptionElement} */
+  function fiscalOption(deps, value, label) {
+    const option = deps.documentRef.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    return option;
+  }
+  /** @param {FiscalDependencies} deps @param {FiscalBase} initial @returns {void} */
+  function populateFiscalStates(deps, initial) {
+    const states = new Set(
+      deps.catalog.map((base) => base.state).filter(Boolean),
+    );
+    const options = [...states]
+      .sort()
+      .map((uf) =>
+        fiscalOption(
+          deps,
+          uf,
+          stateNames[uf] ? `${uf} · ${stateNames[uf]}` : uf,
+        ),
+      );
+    const select = fiscalElement(deps, "fiscalState");
+    select.replaceChildren(
+      fiscalOption(deps, "", "Todos os estados"),
+      ...options,
+    );
+    select.value = initial.state;
+  }
+  /** @param {FiscalDependencies} deps @returns {FiscalBase[]} */
+  function visibleFiscalBases(deps) {
+    const state = fiscalValue(deps, "fiscalState");
+    return deps.catalog
+      .filter((base) => !state || !base.state || base.state === state)
+      .sort(
+        (left, right) =>
+          (left.state || "ZZ").localeCompare(right.state || "ZZ") ||
+          left.scope.localeCompare(right.scope) ||
+          left.location.localeCompare(right.location, "pt-BR"),
+      );
+  }
+  /** @param {FiscalDependencies} deps @param {string} selected @returns {void} */
+  function populateFiscalBases(deps, selected) {
+    const bases = visibleFiscalBases(deps);
+    const options = bases.map((base) => {
+      const label = base.state
+        ? `${base.symbol} · ${fiscalLocality(base)}`
+        : base.symbol;
+      return fiscalOption(deps, base.id, label);
+    });
+    const select = fiscalElement(deps, "fiscalBase");
+    select.replaceChildren(...options);
+    select.value = bases.some((base) => base.id === selected)
+      ? selected
+      : bases[0].id;
+  }
+  /** @param {FiscalDependencies} deps @param {FiscalBase} base @param {number} current @returns {HTMLOptionElement[]} */
+  function fiscalYearOptions(deps, base, current) {
+    const years = new Set([current]);
+    deps.catalog.forEach((item) =>
+      item.rates.forEach((rate) => years.add(rate.year)),
+    );
+    const available = new Set(base.rates.map((rate) => rate.year));
+    return [...years]
+      .sort((a, b) => b - a)
+      .map((year) =>
+        fiscalOption(
+          deps,
+          String(year),
+          available.has(year) ? String(year) : `${year} · manual`,
+        ),
+      );
+  }
   /** @param {FiscalDependencies} deps @returns {void} */
   function populateFiscalYears(deps) {
-    const selectedYear = fiscalValue(deps, "fiscalYear");
-    const todayYear = deps.currentYear ?? new Date().getFullYear();
-    const years = new Set([todayYear]);
-    deps.catalog.forEach((base) =>
-      base.rates.forEach((rate) => years.add(rate.year)),
+    const selected = fiscalValue(deps, "fiscalYear");
+    const current = deps.currentYear ?? new Date().getFullYear();
+    const base = deps.catalog.find(
+      (item) => item.id === fiscalValue(deps, "fiscalBase"),
     );
-    const options = [...years]
-      .sort((left, right) => right - left)
-      .map((year) => {
-        const option = deps.documentRef.createElement("option");
-        option.value = String(year);
-        option.textContent = String(year);
-        return option;
-      });
-    const base =
-      deps.catalog.find((item) => item.id === fiscalValue(deps, "fiscalBase")) ??
-      deps.catalog[0];
-    fiscalElement(deps, "fiscalYear").replaceChildren(...options);
-    fiscalElement(deps, "fiscalYear").value =
-      selectedYear && years.has(Number(selectedYear))
-        ? selectedYear
-        : String(defaultFiscalYear(base, todayYear));
+    const options = fiscalYearOptions(deps, base, current);
+    const select = fiscalElement(deps, "fiscalYear");
+    select.replaceChildren(...options);
+    select.value = options.some((option) => option.value === selected)
+      ? selected
+      : String(defaultFiscalYear(base, current));
+  }
+  /** @param {FiscalDependencies} deps @returns {void} */
+  function changeFiscalUnit(deps) {
+    populateFiscalYears(deps);
+    changeFiscalYear(deps);
+  }
+  /** @param {FiscalDependencies} deps @returns {void} */
+  function changeFiscalYear(deps) {
+    clearFiscalResult(deps);
+    fiscalElement(deps, "manualRate").value = "";
+    fiscalElement(deps, "manualReference").value = "";
+    renderFiscalReference(deps);
   }
   /** @param {FiscalDependencies} deps @returns {void} */
   function bindFiscalSelection(deps) {
-    for (const id of ["fiscalBase", "fiscalYear", "fiscalDirection"]) {
-      fiscalElement(deps, id).addEventListener("change", () => {
-        clearFiscalResult(deps);
-        if (id !== "fiscalDirection")
-          fiscalElement(deps, "manualRate").value = "";
-        renderFiscalReference(deps);
-      });
-    }
+    fiscalElement(deps, "fiscalState").addEventListener("change", () => {
+      const selected = fiscalValue(deps, "fiscalBase");
+      populateFiscalBases(deps, selected === "custom" ? "" : selected);
+      changeFiscalUnit(deps);
+    });
+    fiscalElement(deps, "fiscalBase").addEventListener("change", () =>
+      changeFiscalUnit(deps),
+    );
+    fiscalElement(deps, "fiscalYear").addEventListener("change", () =>
+      changeFiscalYear(deps),
+    );
+    fiscalElement(deps, "fiscalDirection").addEventListener("change", () => {
+      clearFiscalResult(deps);
+      renderFiscalReference(deps);
+    });
   }
   /** Inicializa a calculadora com dependências injetadas. Exemplo: initializeFiscalUi(dependencies).
    * @param {FiscalDependencies} deps @returns {void} */
   function initializeFiscalUi(deps) {
-    const selectedBase = fiscalValue(deps, "fiscalBase");
-    const options = deps.catalog.map((base) => {
-      const option = deps.documentRef.createElement("option");
-      option.value = base.id;
-      option.textContent = `${base.symbol} · ${base.location}`;
-      return option;
-    });
-    fiscalElement(deps, "fiscalBase").replaceChildren(...options);
-    fiscalElement(deps, "fiscalBase").value = deps.catalog.some(
-      (base) => base.id === selectedBase,
-    )
-      ? selectedBase
-      : deps.catalog[0].id;
+    const selected = fiscalValue(deps, "fiscalBase");
+    const initial =
+      deps.catalog.find((base) => base.id === selected) ?? deps.catalog[0];
+    populateFiscalStates(deps, initial);
+    populateFiscalBases(deps, initial.id);
     populateFiscalYears(deps);
     bindFiscalEvents(deps);
     renderFiscalReference(deps);
-    calculateFiscalForm(deps);
+    if (!fiscalSelection(deps).manual) return calculateFiscalForm(deps);
+    clearFiscalResult(deps);
+    fiscalElement(deps, "fiscalFormula").textContent =
+      "Informe os valores para calcular.";
   }
   const api = { initializeFiscalUi };
   if (typeof module === "object" && module.exports) module.exports = api;
