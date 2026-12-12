@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Converta UFIR-RJ, UFIR-RB de Rio Bonito, UFIMA e UFIR-Q em reais, com referência por exercício."
+      content="Converta unidades fiscais estaduais e municipais em reais. Consulte os valores por estado, município e exercício."
     />
     <title>Calculadora fiscal | Consulta & cálculo</title>
     <link
@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="css/calculator.css" />
   </head>
   <body>
-    <a class="skip-link" href="#fiscalBase">Ir para a calculadora</a>
+    <a class="skip-link" href="#fiscalState">Ir para a calculadora</a>
     <main class="page-shell">
       <div class="site-header">
         <a class="brand" href="index.html"
@@ -27,7 +27,9 @@
         <div class="header-controls">
           <nav class="site-nav" aria-label="Ferramentas">
             <a href="index.html">Consulta CNPJ</a
-            ><a href="calculadora.html" aria-current="page">Calculadora fiscal</a>
+            ><a href="calculadora.html" aria-current="page"
+              >Calculadora fiscal</a
+            >
           </nav>
           <a
             class="repo-link"
@@ -53,11 +55,11 @@
       </div>
       <header class="hero">
         <div>
-          <span class="eyebrow">UNIDADES FISCAIS · RIO DE JANEIRO</span>
+          <span class="eyebrow">UNIDADES FISCAIS · BRASIL</span>
           <h1>Da unidade fiscal<br />ao valor em reais.</h1>
           <p class="hero-copy">
-            Escolha a base e o exercício. Converta quantidades em reais ou
-            descubra quantas unidades correspondem a um valor.
+            Escolha o estado, a unidade e o exercício. Converta quantidades em
+            reais ou descubra quantas unidades correspondem a um valor.
           </p>
         </div>
         <div class="hero-actions">
@@ -87,8 +89,11 @@
           </div>
           <form id="fiscalForm" novalidate>
             <div class="fiscal-fields">
+              <label class="full-field" for="fiscalState"
+                >Estado<select id="fiscalState"></select
+              ></label>
               <label class="full-field" for="fiscalBase"
-                >Base de cálculo<select id="fiscalBase"></select
+                >Unidade fiscal<select id="fiscalBase"></select
               ></label>
               <label for="fiscalYear"
                 >Exercício<select id="fiscalYear"></select
@@ -171,13 +176,13 @@
         <div class="section-heading">
           <div>
             <span class="step">2</span>
-            <h2 id="catalogTitle">Referências disponíveis</h2>
+            <h2 id="catalogTitle">Unidades e referências</h2>
           </div>
-          <span class="field-hint">Pesquisa em 10/12/2026</span>
+          <span class="field-hint">Pesquisa em 12/12/2026</span>
         </div>
         <p class="catalog-intro">
-          Valores do exercício selecionado. Cada município define sua própria
-          unidade.
+          Use o filtro de estado acima para comparar as unidades no exercício
+          escolhido.
         </p>
         <div id="fiscalCatalog" class="catalog-grid"></div>
       </section>
@@ -193,6 +198,8 @@
       <footer>Consulta & cálculo · Ferramentas públicas, sem cadastro.</footer>
     </main>
     <script src="js/theme.js"></script>
+    <script src="js/fiscal-tables.js"></script>
+    <script src="js/fiscal-regions.js"></script>
     <script src="js/fiscal-catalog.js"></script>
     <script src="js/fiscal-math.js"></script>
     <script src="js/fiscal-ui.js"></script>
