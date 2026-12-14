@@ -4,24 +4,32 @@ const assert = require("node:assert/strict");
 const { initializeFiscalUi } = require("../js/fiscal-ui.js");
 const { convertFiscal } = require("../js/fiscal-math.js");
 const catalog = require("../js/fiscal-catalog.js");
+const { FakeStorage } = require("./fakes.js");
 const {
   FakeFiscalDocument,
   FakeFiscalClipboard,
 } = require("./fiscal-fakes.js");
+
+const preferenceKey = "consulta-cnpj.fiscal.v1";
 
 function fiscalFixture(options = {}) {
   const documentRef = new FakeFiscalDocument();
   const clipboard = new FakeFiscalClipboard();
   const el = (id) => documentRef.getElementById(id);
   for (const [id, value] of [
-    ["fiscalBase", options.base ?? "ufir-rj"],
-    ["fiscalYear", options.year ?? "2026"],
+    ["fiscalBase", options.base ?? ""],
+    ["fiscalYear", options.domYear ?? ""],
     ["fiscalDirection", "to-real"],
     ["fiscalAmount", "100"],
   ])
     el(id).value = value;
   initializeFiscalUi({
     documentRef,
+    storage:
+      options.storage ??
+      new FakeStorage({
+        [preferenceKey]: JSON.stringify({ year: options.year }),
+      }),
     catalog: options.catalog ?? catalog,
     convert: convertFiscal,
     copy: clipboard.writeText.bind(clipboard),
@@ -351,4 +359,119 @@ test("cartão de Rio Bonito mostra a cotação histórica de 2025", () => {
   assert.equal(el("fiscalError").textContent, "");
   el("fiscalForm").dispatchEvent(new Event("submit"));
   assert.equal(el("fiscalResult").textContent, "R$ 470,95");
+});
+
+test("restaura apenas as quatro preferências e mantém exercício histórico", () => {
+  const storage = new FakeStorage();
+  const { el } = fiscalFixture({ storage });
+  for (const [id, value] of [
+    ["fiscalState", "SP"],
+    ["fiscalYear", "2025"],
+    ["fiscalBase", "custom"],
+  ]) {
+    el(id).value = value;
+    el(id).dispatchEvent(new Event("change"));
+  }
+  el("fiscalAmount").value = "345";
+  el("manualRate").value = "12";
+  el("manualReference").value = "Exemplo";
+  el("fiscalDirection").value = "to-unit";
+  el("fiscalDirection").dispatchEvent(new Event("change"));
+  el("fiscalForm").dispatchEvent(new Event("input"));
+  el("fiscalForm").dispatchEvent(new Event("submit"));
+  assert.deepEqual(JSON.parse(storage.getItem(preferenceKey)), {
+    state: "SP",
+    year: "2025",
+    base: "custom",
+    direction: "to-unit",
+  });
+  const next = fiscalFixture({ storage, currentYear: 2027 }).el;
+  assert.equal(next("fiscalAmount").value, "100");
+  assert.equal(next("manualRate").value, "");
+  assert.equal(next("manualReference").value, "");
+  assert.equal(next("fiscalResult").textContent, "—");
+  for (const id of [
+    "fiscalState",
+    "fiscalYear",
+    "fiscalBase",
+    "fiscalDirection",
+  ])
+    assert.equal(next(id).value, el(id).value);
+});
+
+test("cartão preserva todos os estados e ano corrente acompanha a virada", () => {
+  const storage = new FakeStorage();
+  const { el } = fiscalFixture({ storage });
+  el("fiscalState").value = "";
+  el("fiscalState").dispatchEvent(new Event("change"));
+  const card = el("fiscalCatalog").children.find(
+    (item) => item.children[2].textContent === "Passo Fundo",
+  );
+  card.children.at(-1).click();
+  const next = fiscalFixture({ storage, currentYear: 2027 }).el;
+  assert.equal(next("fiscalState").value, "");
+  assert.equal(next("fiscalBase").value, "ufm-passo-fundo");
+  assert.equal(next("fiscalYear").value, "2027");
+  assert.equal(next("manualFields").hidden, false);
+  assert.equal(next("fiscalResult").textContent, "—");
+});
+
+test("virada com cotação cadastrada recalcula em unidades", () => {
+  const storage = new FakeStorage();
+  const { el } = fiscalFixture({ storage, base: "ufir-rb" });
+  el("fiscalDirection").value = "to-unit";
+  el("fiscalDirection").dispatchEvent(new Event("change"));
+  const next = fiscalFixture({ storage, currentYear: 2027 }).el;
+  assert.equal(next("fiscalYear").value, "2027");
+  assert.equal(next("fiscalResult").textContent, "19,379094 UFIR-RB / UFIRB");
+});
+
+test("primeiro acesso e preferências inválidas mantêm padrões sem gravar", () => {
+  for (const raw of [undefined, "{", "null", "123", "[]", '{"state":"XX"}']) {
+    const storage = new FakeStorage();
+    if (raw !== undefined) storage.setItem(preferenceKey, raw);
+    const { el } = fiscalFixture({ storage, domYear: raw ? "2025" : "" });
+    assert.equal(el("fiscalState").value, "RJ");
+    assert.equal(el("fiscalBase").value, "ufir-rj");
+    assert.equal(el("fiscalYear").value, "2026");
+    assert.equal(el("fiscalDirection").value, "to-real");
+    el("fiscalForm").dispatchEvent(new Event("submit"));
+    assert.equal(storage.getItem(preferenceKey), raw ?? null);
+  }
+});
+
+test("descarta opções incompatíveis com o estado e o catálogo", () => {
+  const storage = new FakeStorage();
+  storage.setItem(
+    preferenceKey,
+    JSON.stringify({
+      state: "SP",
+      base: "ufir-rj",
+      year: "9999",
+      direction: "?",
+    }),
+  );
+  const { el } = fiscalFixture({ storage });
+  assert.equal(el("fiscalBase").value, "ufesp");
+  assert.equal(el("fiscalYear").value, "2026");
+  assert.equal(el("fiscalDirection").value, "to-real");
+});
+
+class BlockedFiscalStorage {
+  /** @returns {never} */
+  getItem() {
+    throw new Error("Leitura bloqueada");
+  }
+  /** @returns {never} */
+  setItem() {
+    throw new Error("Escrita bloqueada");
+  }
+}
+
+test("armazenamento bloqueado não impede trocar estado e calcular", () => {
+  const { el } = fiscalFixture({ storage: new BlockedFiscalStorage() });
+  el("fiscalState").value = "SP";
+  el("fiscalState").dispatchEvent(new Event("change"));
+  el("fiscalForm").dispatchEvent(new Event("submit"));
+  assert.equal(el("fiscalResult").textContent, "R$ 3.842,00");
 });

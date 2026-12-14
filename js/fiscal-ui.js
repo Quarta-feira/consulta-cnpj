@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
   /** @typedef {import('./fiscal-catalog.js').FiscalBase} FiscalBase */
-  /** @typedef {{documentRef: Document, catalog: FiscalBase[], convert: (input:string, rate:string, direction:string)=>string, copy: (text:string)=>Promise<void>, currentYear?: number}} FiscalDependencies */
+  /** @typedef {{documentRef: Document, catalog: FiscalBase[], convert: (input:string, rate:string, direction:string)=>string, copy: (text:string)=>Promise<void>, currentYear?: number, storage?: Pick<Storage, "getItem" | "setItem">}} FiscalDependencies */
   /** @typedef {{base: FiscalBase, year: number, value: string, reference: string, source: string, manual: boolean}} FiscalSelection */
   /** @param {FiscalDependencies} deps @param {string} id @returns {HTMLElement} */
   const fiscalElement = (deps, id) => deps.documentRef.getElementById(id);
@@ -250,8 +250,8 @@
     option.textContent = label;
     return option;
   }
-  /** @param {FiscalDependencies} deps @param {FiscalBase} initial @returns {void} */
-  function populateFiscalStates(deps, initial) {
+  /** @param {FiscalDependencies} deps @param {string} fallback @param {string} [state] @returns {void} */
+  function populateFiscalStates(deps, fallback, state) {
     const states = new Set(
       deps.catalog.map((base) => base.state).filter(Boolean),
     );
@@ -269,7 +269,7 @@
       fiscalOption(deps, "", "Todos os estados"),
       ...options,
     );
-    select.value = initial.state;
+    select.value = state === "" || states.has(state) ? state : fallback;
   }
   /** @param {FiscalDependencies} deps @returns {FiscalBase[]} */
   function visibleFiscalBases(deps) {
@@ -315,10 +315,13 @@
         ),
       );
   }
-  /** @param {FiscalDependencies} deps @returns {void} */
-  function populateFiscalYears(deps) {
-    const selected = fiscalValue(deps, "fiscalYear");
+  /** @param {FiscalDependencies} deps @param {string} [selected] @returns {void} */
+  function populateFiscalYears(
+    deps,
+    selected = fiscalValue(deps, "fiscalYear"),
+  ) {
     const current = deps.currentYear ?? new Date().getFullYear();
+    if (selected === "current") selected = String(current);
     const base = deps.catalog.find(
       (item) => item.id === fiscalValue(deps, "fiscalBase"),
     );
@@ -340,6 +343,7 @@
     fiscalElement(deps, "manualRate").value = "";
     fiscalElement(deps, "manualReference").value = "";
     renderFiscalReference(deps);
+    saveFiscalPreferences(deps);
   }
   /** @param {FiscalDependencies} deps @returns {void} */
   function bindFiscalSelection(deps) {
@@ -357,7 +361,39 @@
     fiscalElement(deps, "fiscalDirection").addEventListener("change", () => {
       clearFiscalResult(deps);
       renderFiscalReference(deps);
+      saveFiscalPreferences(deps);
     });
+  }
+  const fiscalPreferenceKey = "consulta-cnpj.fiscal.v1";
+  /** @typedef {{state?: string, base?: string, year?: string, direction?: string}} FiscalPreferences */
+  /** @param {FiscalDependencies} deps @returns {FiscalPreferences} */
+  function readFiscalPreferences(deps) {
+    try {
+      const saved = JSON.parse(
+        deps.storage?.getItem(fiscalPreferenceKey) ?? "null",
+      );
+      if (!saved || typeof saved !== "object" || Array.isArray(saved))
+        return {};
+      return saved;
+    } catch {
+      return {};
+    }
+  }
+  /** @param {FiscalDependencies} deps @returns {void} */
+  function saveFiscalPreferences(deps) {
+    const year = fiscalValue(deps, "fiscalYear");
+    const current = deps.currentYear ?? new Date().getFullYear();
+    const preferences = {
+      state: fiscalValue(deps, "fiscalState"),
+      base: fiscalValue(deps, "fiscalBase"),
+      year: year === String(current) ? "current" : year,
+      direction: fiscalValue(deps, "fiscalDirection"),
+    };
+    try {
+      deps.storage?.setItem(fiscalPreferenceKey, JSON.stringify(preferences));
+    } catch {
+      // A calculadora continua disponível mesmo com armazenamento bloqueado.
+    }
   }
   /** Inicializa a calculadora com dependências injetadas. Exemplo: initializeFiscalUi(dependencies).
    * @param {FiscalDependencies} deps @returns {void} */
@@ -365,9 +401,12 @@
     const selected = fiscalValue(deps, "fiscalBase");
     const initial =
       deps.catalog.find((base) => base.id === selected) ?? deps.catalog[0];
-    populateFiscalStates(deps, initial);
-    populateFiscalBases(deps, initial.id);
-    populateFiscalYears(deps);
+    const saved = readFiscalPreferences(deps);
+    populateFiscalStates(deps, initial.state, saved.state);
+    populateFiscalBases(deps, saved.base ?? initial.id);
+    populateFiscalYears(deps, saved.year ?? "");
+    if (saved.direction === "to-unit" || saved.direction === "to-real")
+      fiscalElement(deps, "fiscalDirection").value = saved.direction;
     bindFiscalEvents(deps);
     renderFiscalReference(deps);
     if (!fiscalSelection(deps).manual) return calculateFiscalForm(deps);

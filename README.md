@@ -36,7 +36,9 @@ Para a situação cadastral, `exclusivo` indica que só uma fonte informou o val
 
 ### Calculadora fiscal (`calculadora.html`)
 
-Selecione o **estado**, a **unidade fiscal** e o **exercício**. A calculadora abre na UFIR-RJ. Para comparar localidades, escolha **Todos os estados** e clique em **Usar unidade** no cartão desejado. A troca preserva o exercício e a quantidade. Anos marcados como **manual** exigem uma cotação e uma referência.
+Selecione o **estado**, a **unidade fiscal** e o **exercício**. No primeiro acesso, a calculadora abre na UFIR-RJ. Para comparar localidades, escolha **Todos os estados** e clique em **Usar unidade** no cartão desejado. A troca preserva o exercício e a quantidade. Anos marcados como **manual** exigem uma cotação e uma referência.
+
+O navegador salva localmente o estado, a unidade fiscal, o exercício e o sentido da conversão. Se você escolheu o ano corrente, a calculadora acompanha a virada do ano mesmo quando a nova cotação ainda exige preenchimento manual. Anos anteriores permanecem fixos. A calculadora não salva quantidades, cotações manuais, referências digitadas nem resultados.
 
 A [lista de unidades fiscais](unidades-fiscais.md) mostra os anos disponíveis, as fontes e as ressalvas sobre a série de Rio Bonito.
 
