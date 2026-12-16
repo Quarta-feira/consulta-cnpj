@@ -71,11 +71,22 @@ Para detalhes técnicos sobre cobertura de campos e CORS das fontes avaliadas, v
 
 ## Testes
 
-Requer Node.js 20 ou superior (usa apenas `node:test`, sem instalar dependências):
+Com Node.js 20 ou superior, prepare o ambiente uma vez.
+
+```bash
+npm ci
+npx playwright install chromium --only-shell
+```
+
+Execute os testes unitários, a verificação de privacidade e os testes de interface.
 
 ```bash
 npm test
 ```
+
+Para executar só os testes de interface, use `npm run test:e2e`. O Playwright executa quatro cenários em 11 resoluções no Chromium e salva as capturas em `output/playwright/`.
+
+Consulte o [guia de testes do Playwright](e2e/README.md) para escolher uma resolução, entender as verificações e investigar falhas.
 
 ## Privacidade
 

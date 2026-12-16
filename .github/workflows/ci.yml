@@ -28,5 +28,10 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
+      - name: Install test dependencies
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium --only-shell
+
       - name: Run tests
         run: npm test
