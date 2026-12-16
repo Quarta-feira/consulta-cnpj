@@ -189,6 +189,7 @@ textarea {
     gap: 16px;
   }
   .header-controls {
+    flex-wrap: wrap;
     justify-content: space-between;
   }
   .site-nav {

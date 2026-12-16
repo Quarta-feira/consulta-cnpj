@@ -126,7 +126,8 @@ h2 { display: inline; margin: 0; font-size: 1.15rem; }
   align-items: center;
   justify-content: flex-start;
   gap: 6px;
-  width: 116px;
+  min-width: 116px;
+  width: max-content;
   padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: 999px;
