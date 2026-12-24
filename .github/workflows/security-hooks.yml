@@ -1,0 +1,38 @@
+name: Security hooks
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  security-hooks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Prepare pre-commit
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pc"
+          "$RUNNER_TEMP/pc/bin/python" -m pip install pre-commit==4.3.0
+          echo "$RUNNER_TEMP/pc/bin" >> "$GITHUB_PATH"
+      - name: Check files
+        env:
+          SKIP: gitleaks,no-commit-to-branch
+        run: pre-commit run --all-files
+      - name: Scan PR commits
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          cat > "$RUNNER_TEMP/scan.yaml" <<EOF
+          repos:
+            - repo: https://github.com/gitleaks/gitleaks
+              rev: d5c275d6b2140fcb59bc3f58b8dd5350f5b19df6
+              hooks:
+                - id: gitleaks
+                  always_run: true
+                  entry: gitleaks git --redact --log-opts=$BASE..$HEAD
+          EOF
+          pre-commit run --config "$RUNNER_TEMP/scan.yaml" --all-files
