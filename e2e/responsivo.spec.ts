@@ -20,6 +20,7 @@ class FakeSite {
 }
 
 async function captureStage(page: Page, stage: string): Promise<void> {
+  if (process.env.SKIP_STAGE_SCREENSHOTS === "1") return;
   await page.screenshot({
     path: `output/playwright/${test.info().project.name}-${stage}.png`,
     fullPage: true,

@@ -9,6 +9,10 @@ on:
     paths-ignore:
       - '**.md'
 
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -34,4 +38,6 @@ jobs:
           npx playwright install --with-deps chromium --only-shell
 
       - name: Run tests
+        env:
+          SKIP_STAGE_SCREENSHOTS: "1"
         run: npm test
