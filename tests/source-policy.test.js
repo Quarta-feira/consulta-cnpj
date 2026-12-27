@@ -246,3 +246,13 @@ test("consulta complementar não repete fonte que já respondeu não encontrado"
   assert.equal(absent.calls.length, 0);
   assert.equal(result.status, "not_found");
 });
+
+test("fila sem prioridade mantém a ordem de chegada dos pedidos", async () => {
+  const scheduler = policy.createSourceScheduler(0);
+  const started = [];
+  const requests = ["A", "B", "C"].map(cnpj =>
+    scheduler.run(() => started.push(cnpj), null, { cnpj })
+  );
+  await Promise.all(requests);
+  assert.deepEqual(started, ["A", "B", "C"]);
+});

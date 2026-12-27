@@ -5,7 +5,6 @@ const parser = require("../js/cnpj.js");
 const {
   organizeCnpjs,
   attachInputAssist,
-  showInputProblems,
 } = require("../js/input-assist.js");
 const { FakeFiscalDocument } = require("./fiscal-fakes.js");
 
@@ -22,9 +21,11 @@ test("assistente organiza lista, atualiza erros e consulta por atalho", () => {
   const documentRef = new FakeFiscalDocument();
   const editor = documentRef.getElementById("cnpjs");
   const feedback = documentRef.getElementById("inputProblems");
-  attachInputAssist(documentRef, parser);
+  const revisions = [];
+  attachInputAssist(documentRef, parser, (parsed) => revisions.push(parsed));
   editor.value = "123";
-  showInputProblems(editor, feedback, parser);
+  editor.dispatchEvent(new Event("input"));
+  assert.deepEqual(revisions, [parser.parseCnpjInput("123")]);
   assert.match(feedback.textContent, /123/);
   assert.equal(editor.attributes["aria-invalid"], "true");
   editor.value = "00000000000191";

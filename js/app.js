@@ -38,19 +38,13 @@
     return root.CnpjTools.parseCnpjInput(byId("cnpjs").value);
   }
 
-  function sortedResults() {
-    return [...state.results].sort((left, right) => {
-      return state.order.get(left.cnpj) - state.order.get(right.cnpj);
-    });
-  }
-
   function renderInitialResults(done, total) {
-    ui.renderResults(sortedResults());
+    ui.renderResults(state.results);
     renderProgress(done, total);
   }
 
   function renderUpdatedResult(result, done, total) {
-    ui.upsertResult(result, sortedResults());
+    ui.upsertResult(result, state.results);
     renderProgress(done, total);
   }
 
@@ -108,10 +102,10 @@
   }
 
   function markAttemptStarted(cnpj, sourceName, progress) {
-    const current = state.results.find(result => result.cnpj === cnpj);
+    const current = state.results[state.order.get(cnpj)];
     if (!current?.processing || !["queued", "processing"].includes(current.processing.phase)) return;
     current.processing = { ...current.processing, phase: "processing", activeSource: sourceName };
-    ui.upsertResult(current, sortedResults());
+    ui.upsertResult(current, state.results);
     renderProgress(progress.done, progress.total);
   }
 
@@ -155,6 +149,7 @@
     state.controller = new AbortController();
     state.focusedCnpj = null;
     root.SourcePolicy.prioritizeCnpj(sources, null);
+    // Cada resposta substitui a posição original, mesmo quando chega fora de ordem.
     state.order = new Map(parsed.entries.map((entry, index) => [entry.cnpj, index]));
     state.results = parsed.entries.map(entry => {
       return entry.valid ? placeholderResult(entry, deepAnalysis) : invalidResult(entry);
@@ -188,8 +183,8 @@
   }
 
   function replaceResult(cnpj, replacement) {
-    const index = state.results.findIndex(result => result.cnpj === cnpj);
-    if (index < 0) return false;
+    const index = state.order.get(cnpj);
+    if (index === undefined) return false;
     state.results[index] = replacement;
     return true;
   }
@@ -197,13 +192,13 @@
   function prioritizeOpenCnpj(cnpj, expanded) {
     if (!state.controller) return;
     if (!expanded && state.focusedCnpj !== cnpj) return;
-    const current = state.results.find(result => result.cnpj === cnpj);
+    const current = state.results[state.order.get(cnpj)];
     const eligible = expanded && current?.processing?.phase === "processing";
     state.focusedCnpj = eligible ? cnpj : null;
     root.SourcePolicy.prioritizeCnpj(sources, state.focusedCnpj);
     if (!current?.processing) return;
     current.processing.prioritized = eligible;
-    ui.upsertResult(current, sortedResults());
+    ui.upsertResult(current, state.results);
   }
 
   function clearFinishedPriority(cnpj) {
@@ -239,7 +234,7 @@
     existing.enriching = true;
     state.controller = new AbortController();
     ui.setRunning(true);
-    ui.upsertResult(existing, sortedResults());
+    ui.upsertResult(existing, state.results);
     ui.setActivity(`Consultando outras fontes para ${root.CnpjTools.formatCnpj(cnpj)}...`);
   }
 
@@ -248,14 +243,14 @@
     replaceResult(cnpj, updated);
     const interrupted = state.controller.signal.aborted;
     state.controller = null;
-    ui.upsertResult(updated, sortedResults());
+    ui.upsertResult(updated, state.results);
     ui.setActivity(interrupted ? "Consulta complementar interrompida." : "Fontes complementares consultadas.");
     ui.setRunning(false);
   }
 
   async function consultAdditionalSources(cnpj) {
     if (state.controller) return;
-    const existing = state.results.find(result => result.cnpj === cnpj);
+    const existing = state.results[state.order.get(cnpj)];
     if (!existing?.record || existing.consultationComplete) return;
     beginAdditionalConsultation(existing, cnpj);
     const updated = await root.SourcePolicy.consultAdditionalSources(
@@ -288,15 +283,13 @@
       "42.422.253/0001-01",
       "00.000.000/E08G-12"
     ].join("\n");
-    ui.renderInputStats(parsedInput());
     byId("cnpjs").dispatchEvent(new Event("input", { bubbles: true }));
   }
 
-  byId("cnpjs").addEventListener("input", () => ui.renderInputStats(parsedInput()));
+  root.InputAssist.attachInputAssist(document, root.CnpjTools, ui.renderInputStats);
   byId("loadSamples").addEventListener("click", loadSamples);
   byId("clearInput").addEventListener("click", () => {
     byId("cnpjs").value = "";
-    ui.renderInputStats(parsedInput());
     byId("cnpjs").dispatchEvent(new Event("input", { bubbles: true }));
     byId("cnpjs").focus();
   });

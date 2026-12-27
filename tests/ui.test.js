@@ -188,3 +188,25 @@ test("renderResults exibe data de atualização da fonte formatada em DD/MM/AAAA
   assert.match(detailText, /Atualização na fonte/);
   assert.match(detailText, /17\/11\/2026/);
 });
+
+test("resumo e exportações acompanham resultado parcial e remoção dos sócios", () => {
+  const documentRef = new FakeUiDocument();
+  const ui = createUi(documentRef);
+  const partial = multifonteResult();
+  partial.processing = { phase: "processing", completed: 1, total: 2 };
+  const invalid = { cnpj: "invalido", status: "invalid_cnpj", attempts: [] };
+  ui.renderResults([partial, invalid]);
+  const controls = documentRef.elements;
+  assert.deepEqual(controls.summary.children.map(item => item.textContent),
+    ["sucesso: 1", "fallback: 1", "erros: 1", "processando: 1"]);
+  assert.equal(controls.downloadPartners.disabled, false);
+  assert.equal(controls.downloadAudit.disabled, false);
+  const final = multifonteResult();
+  final.record.socios = [];
+  final.observations = [];
+  ui.upsertResult(final, [final, invalid]);
+  assert.equal(controls.partnersEmpty.hidden, false);
+  assert.equal(controls.downloadPartners.disabled, true);
+  assert.equal(controls.downloadAudit.disabled, true);
+  assert.equal(controls.downloadCompanies.disabled, false);
+});
