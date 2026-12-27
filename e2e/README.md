@@ -66,4 +66,4 @@ Se um teste falhar, consulte a mensagem no terminal e a captura adicional em `te
 
 Cada execução sobrescreve apenas as capturas das etapas alcançadas. Após uma falha ou execução parcial, os demais PNGs podem ser de uma execução anterior.
 
-O Git ignora as capturas. O [GitHub Actions](../.github/workflows/ci.yml) executa `npm test` com Node.js 20 e 22 e não publica os PNGs como artefatos. Para inspecioná-los, reproduza o caso localmente.
+O Git ignora as capturas. O [GitHub Actions](../.github/workflows/ci.yml) executa `npm test` com Node.js 20 e 22 e define `SKIP_STAGE_SCREENSHOTS=1` para dispensar as capturas manuais. A captura automática em caso de falha continua ativa. O fluxo não publica os PNGs como artefatos. Para inspecioná-los, reproduza o caso localmente.
