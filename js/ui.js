@@ -330,14 +330,15 @@
   }
   function nextMappedRow(result, orderedResults, rowsByCnpj) {
     const index = orderedResults.findIndex(item => item.cnpj === result.cnpj);
-    for (const candidate of orderedResults.slice(index + 1)) {
-      const nextRows = rowsByCnpj.get(candidate.cnpj);
+    for (let i = index + 1; i < orderedResults.length; i++) {
+      const nextRows = rowsByCnpj.get(orderedResults[i].cnpj);
       if (nextRows?.length) return nextRows[0];
     }
     return null;
   }
   function replaceMappedRows(parent, rowsByCnpj, result, rows, orderedResults) {
     const previous = rowsByCnpj.get(result.cnpj) || [];
+    if (!rows.length && !previous.length) return previous;
     const reference = previous[0] || nextMappedRow(result, orderedResults, rowsByCnpj);
     rows.forEach(row => parent.insertBefore(row, reference));
     previous.forEach(row => row.remove());
@@ -400,13 +401,20 @@
       byId("progressTiming").textContent = `Decorrido: ${elapsed} · Restante estimado: ${remaining}`;
     }
     function renderSummary(results) {
-      const counts = {
-        sucesso: results.filter(item => item.status === "success").length,
-        fallback: results.filter(item => item.status === "success" && item.usedFallback).length,
-        erros: results.filter(item => item.status !== "success"
-          && !["queued", "processing"].includes(item.processing?.phase)).length,
-        processando: results.filter(item => ["queued", "processing"].includes(item.processing?.phase)).length
-      };
+      const counts = { sucesso: 0, fallback: 0, erros: 0, processando: 0 };
+      let hasRecord = false;
+      let hasAudit = false;
+      for (const item of results) {
+        const phase = item.processing?.phase;
+        const pending = phase === "queued" || phase === "processing";
+        if (pending) counts.processando++;
+        if (item.status === "success") counts.sucesso++;
+        if (item.status === "success" && item.usedFallback) counts.fallback++;
+        if (!pending && item.status !== "success") counts.erros++;
+        if (item.record) hasRecord = true;
+        if (item.record && item.observations?.length) hasAudit = true;
+      }
+      updateDownloads(hasRecord, hasAudit);
       byId("summary").replaceChildren(...Object.entries(counts).map(([label, count]) => {
         return createElement(documentRef, "span", "metric", `${label}: ${count}`);
       }));
@@ -432,25 +440,20 @@
         rows.forEach(row => tbody.appendChild(row));
         if (rows.length) partnerRowsByCnpj.set(result.cnpj, rows);
       });
-      updatePartnerEmptyState(results);
     }
-    function updatePartnerEmptyState(results) {
-      const count = [...partnerRowsByCnpj.values()].reduce((sum, rows) => sum + rows.length, 0);
-      byId("partnersEmpty").hidden = count > 0;
-      byId("partnersEmpty").textContent = results.some(item => item.record)
+    function updateDownloads(hasRecord, hasAudit) {
+      const hasPartners = partnerRowsByCnpj.size > 0;
+      byId("partnersEmpty").hidden = hasPartners;
+      byId("partnersEmpty").textContent = hasRecord
         ? "Nenhum sócio informado pelas fontes consultadas." : "Nenhum quadro societário consultado.";
-    }
-    function updateDownloads(results) {
-      const successful = results.filter(result => result.record);
-      byId("downloadCompanies").disabled = !successful.length;
-      byId("downloadPartners").disabled = !successful.some(result => result.record.socios.length);
-      byId("downloadAudit").disabled = !successful.some(result => result.observations?.length);
+      byId("downloadCompanies").disabled = !hasRecord;
+      byId("downloadPartners").disabled = !hasPartners;
+      byId("downloadAudit").disabled = !hasAudit;
     }
     function renderResults(results) {
       renderCompanies(results);
       renderPartners(results);
       renderSummary(results);
-      updateDownloads(results);
     }
     function upsertResult(result, orderedResults) {
       const companyBody = documentRef.querySelector("#companiesTable tbody");
@@ -465,9 +468,7 @@
       const partnerRows = createPartnerRows(documentRef, result);
       replaceMappedRows(partnerBody, partnerRowsByCnpj, result, partnerRows, orderedResults);
       byId("companiesEmpty").hidden = orderedResults.length > 0;
-      updatePartnerEmptyState(orderedResults);
       renderSummary(orderedResults);
-      updateDownloads(orderedResults);
     }
     function setRunning(running) {
       runningState = running;

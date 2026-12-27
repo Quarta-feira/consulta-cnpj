@@ -44,8 +44,9 @@
     }
 
     function takeNext() {
+      if (!focusedCnpj) return pending.shift();
       const focusedIndex = pending.findIndex(item => item.cnpj === focusedCnpj);
-      return pending.splice(focusedIndex < 0 ? 0 : focusedIndex, 1)[0];
+      return focusedIndex < 0 ? pending.shift() : pending.splice(focusedIndex, 1)[0];
     }
 
     async function pump() {

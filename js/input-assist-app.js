@@ -1,1 +1,0 @@
-InputAssist.attachInputAssist(document, CnpjTools);
