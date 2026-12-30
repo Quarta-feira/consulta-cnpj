@@ -75,20 +75,17 @@ test("ano padrão seleciona o ano atual quando disponível ou o último disponí
   assert.equal(in2025.el("fiscalYear").value, "2025");
   assert.equal(in2025.el("fiscalResult").textContent, "R$ 475,08");
 
-  const in2027Fallback = fiscalFixture({
-    base: "",
-    year: "",
-    currentYear: 2027,
-  });
-  assert.equal(in2027Fallback.el("fiscalYear").value, "2026");
-  assert.equal(in2027Fallback.el("fiscalResult").textContent, "R$ 496,04");
+  const in2027 = fiscalFixture({ base: "", year: "", currentYear: 2027 });
+  assert.equal(in2027.el("fiscalYear").value, "2027");
+  assert.equal(in2027.el("manualFields").hidden, true);
+  assert.equal(in2027.el("fiscalResult").textContent, "R$ 521,22");
 
   const in2028Fallback = fiscalFixture({
     base: "",
     year: "",
     currentYear: 2028,
   });
-  assert.equal(in2028Fallback.el("fiscalYear").value, "2026");
+  assert.equal(in2028Fallback.el("fiscalYear").value, "2027");
   assert.equal(in2028Fallback.el("fiscalYear").children[0].value, "2028");
 
   const maricaIn2027 = fiscalFixture({
@@ -122,7 +119,11 @@ test("trocar ano ou valor invalida o resultado e não reutiliza cotação", () =
 });
 
 test("ano sem cotação exige referência e registra cálculo manual", () => {
-  const { el } = fiscalFixture({ base: "ufir-rb", year: "2027" });
+  const { el } = fiscalFixture({
+    base: "ufir-rb",
+    year: "2028",
+    currentYear: 2028,
+  });
   el("fiscalBase").value = "ufir-rj";
   el("fiscalBase").dispatchEvent({ type: "change" });
   assert.equal(el("manualFields").hidden, false);

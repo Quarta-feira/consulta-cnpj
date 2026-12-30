@@ -123,10 +123,17 @@ test("UFIR-RJ mantém a série estadual sem lacunas nem valores municipais", () 
   const { rates } = catalog.find((base) => base.id === "ufir-rj");
   assert.deepEqual(
     rates.map((rate) => rate.year).sort(),
-    Array.from({ length: 27 }, (_, index) => 2000 + index),
+    Array.from({ length: 28 }, (_, index) => 2000 + index),
   );
   assert.equal(rates.find((rate) => rate.year === 2002).value, "1,2130");
-  assert.ok(rates.every((rate) => rate.source?.includes("fazenda.rj.gov.br")));
+  assert.equal(rates.find((rate) => rate.year === 2027).value, "5,2122");
+  for (const rate of rates) {
+    const expectedSource =
+      rate.year === 2027
+        ? "https://www.legisweb.com.br/legislacao/?id=506999"
+        : "https://portal.fazenda.rj.gov.br/pagamentos/ufir-rj/";
+    assert.equal(rate.source, expectedSource, `UFIR-RJ ${rate.year}`);
+  }
 });
 
 test("cotações históricas preservam o valor publicado e a fonte do exercício", () => {
