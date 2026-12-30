@@ -12,7 +12,7 @@ Na [calculadora](calculadora.html), selecione uma unidade e um exercício para c
 | PI  | UFR-PI                                                                                      | Estado do Piauí             | 2024 a 2026              |
 | RJ  | [UFM](https://barramansa.rj.gov.br/wp-content/uploads/2026/01/ufm.pdf)                      | Barra Mansa                 | 2003 a 2026              |
 | RJ  | [UFICA](https://fazenda.campos.rj.gov.br/ufica/)                                            | Campos dos Goytacazes       | 1997 a 2027              |
-| RJ  | [UFIR-RJ](https://portal.fazenda.rj.gov.br/pagamentos/ufir-rj/)                             | Estado do Rio de Janeiro    | 2000 a 2026              |
+| RJ  | [UFIR-RJ](https://portal.fazenda.rj.gov.br/pagamentos/ufir-rj/)                             | Estado do Rio de Janeiro    | 2000 a 2027              |
 | RJ  | UFIMA                                                                                       | Maricá                      | 2009 a 2010, 2012 a 2027 |
 | RJ  | UFIR-Q                                                                                      | Queimados                   | 2017 a 2026              |
 | RJ  | UFIR-RB / UFIRB                                                                             | Rio Bonito                  | 2000 a 2027              |
