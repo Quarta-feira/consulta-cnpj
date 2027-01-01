@@ -19,7 +19,7 @@ Na [calculadora](calculadora.html), selecione uma unidade e um exercício para c
 | RS  | [UPF-RS](https://atendimento.receita.rs.gov.br/upf-rs)                                      | Estado do Rio Grande do Sul | 2000 a 2027              |
 | RS  | [UFM](https://www.pmpf.rs.gov.br/financas/unidade-fiscal-municipal-ufm/)                    | Passo Fundo                 | 1999 a 2027              |
 | RS  | [UFM](https://www.prefeitura.poa.br/smf/unidade-financeira-municipal-ufm)                   | Porto Alegre                | 2009 a 2027              |
-| SC  | [UFM](https://tributos.criciuma.sc.gov.br/ufm)                                              | Criciúma                    | 2001 a 2026              |
+| SC  | [UFM](https://tributos.criciuma.sc.gov.br/ufm)                                              | Criciúma                    | 2001 a 2027              |
 | SP  | [UFESP](https://legislacao.fazenda.sp.gov.br/Paginas/ValoresDaUFESP.aspx)                   | Estado de São Paulo         | 1997 a 2027              |
 
 ## Fontes e ressalvas
@@ -27,6 +27,7 @@ Na [calculadora](calculadora.html), selecione uma unidade e um exercício para c
 - A série da UPF-RS reúne o [Apêndice XXIV reproduzido pela LEFISC](https://www.lefisc.com.br/regulamentos/in45/apendiceXXIV.asp) de 2000 a 2002, a [nota sobre IPVA da SEFAZ-RS](https://www.sefaz.rs.gov.br/ASP/SEF_ROOT/INF/ipva-index.htm) de 2003 a 2007 e a tabela da Receita Estadual a partir de 2008.
 - A [série histórica da SEFAZ-ES](https://sefaz.es.gov.br/indices-vrte) apresenta os valores de 1997 a 2000 em VRTE conforme a conversão das referências em UFIR prevista na Lei 6.556/2000.
 - As cotações da UPFAL de 2021, 2022, 2025 e 2027, da UFM de Manaus de 2026 e 2027, da UFIR-RJ de 2027 e da UFR-PI de 2027 remetem a reproduções dos atos no LegisWeb. A [Prefeitura de Porto Alegre](https://prefeitura.poa.br/smf/noticias/prefeitura-divulga-calendario-fiscal-para-2027), a [SEFAZ-ES](https://sefaz.es.gov.br/vrte-tera-valor-de-r-5-1669-no-espirito-santo-em-2027) e a [Prefeitura de Passo Fundo](https://www.pmpf.rs.gov.br/iptu/perguntas-frequentes/) publicaram o exercício de 2027 separadamente das tabelas históricas.
+- A UFM de Criciúma de 2027 foi fixada em R$ 189,52 pelo [Decreto SG nº 1795/26, art. 2º](https://apoio.criciuma.sc.gov.br/files/2026-12-18-1797627445-18-12-2026.html), publicado em 18/12/2026 (p. 20), com efeitos a partir de 01/01/2027.
 - A UFEMG de 2002 consta da [Lei 14.136/2001](https://www.almg.gov.br/legislacao-mineira/texto/LEI/14136/2001/?cons=1). As resoluções da Fazenda de Minas Gerais cobrem os exercícios seguintes.
 - A UFIR-RJ de 2000 vale apenas para novembro e dezembro, conforme o Decreto estadual 27.518/2000.
 - Em Rio Bonito, há decretos vinculados a 2022, 2024, 2026 e 2027. Os valores de 2000 a 2021 e de 2023 vêm da tabela local e ainda precisam de confirmação documental. Os registros de 2000 a 2002 antecedem a criação da UFIR-RB em dezembro de 2003.

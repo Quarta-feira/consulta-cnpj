@@ -231,6 +231,13 @@
       location: "Criciúma",
       scope: "Municipal",
       rates: [
+        {
+          year: 2027,
+          value: "189,52",
+          source:
+            "https://apoio.criciuma.sc.gov.br/files/2026-12-18-1797627445-18-12-2026.html",
+          reference: "Decreto SG 1795/26, art. 2º • Prefeitura de Criciúma",
+        },
         { year: 2026, value: "180,69", ...criciuma },
         { year: 2025, value: "173,44", ...criciuma },
         { year: 2024, value: "165,43", ...criciuma },
