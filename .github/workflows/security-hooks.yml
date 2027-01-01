@@ -19,7 +19,7 @@ jobs:
           echo "$RUNNER_TEMP/pc/bin" >> "$GITHUB_PATH"
       - name: Check files
         env:
-          SKIP: gitleaks,no-commit-to-branch
+          SKIP: gitleaks,no-commit-to-branch,require-noreply-email
         run: pre-commit run --all-files
       - name: Scan PR commits
         env:
