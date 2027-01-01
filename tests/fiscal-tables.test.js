@@ -7,9 +7,9 @@ const tables = require("../js/fiscal-tables.js");
 for (const [id, uf, start, end, first, last] of [
   ["ufica", "RJ", 1997, 2027, "32,25", "187,80"],
   ["ufm-barra-mansa", "RJ", 2003, 2026, "1,12", "4,05"],
-  ["ufesp", "SP", 1997, 2026, "7,93", "38,42"],
+  ["ufesp", "SP", 1997, 2027, "7,93", "40,07"],
   ["ufemg", "MG", 2002, 2027, "1,0641", "6,0580"],
-  ["ufm-passo-fundo", "RS", 1999, 2026, "0,9770", "5,1214"],
+  ["ufm-passo-fundo", "RS", 1999, 2027, "0,9770", "5,3315"],
   ["ufm-criciuma", "SC", 2001, 2026, "31,92", "180,69"],
 ]) {
   test(`${id} mantém a série anual de ${start} a ${end} com fontes oficiais`, () => {

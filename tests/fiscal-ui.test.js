@@ -409,10 +409,10 @@ test("cartão preserva todos os estados e ano corrente acompanha a virada", () =
     (item) => item.children[2].textContent === "Passo Fundo",
   );
   card.children.at(-1).click();
-  const next = fiscalFixture({ storage, currentYear: 2027 }).el;
+  const next = fiscalFixture({ storage, currentYear: 2028 }).el;
   assert.equal(next("fiscalState").value, "");
   assert.equal(next("fiscalBase").value, "ufm-passo-fundo");
-  assert.equal(next("fiscalYear").value, "2027");
+  assert.equal(next("fiscalYear").value, "2028");
   assert.equal(next("manualFields").hidden, false);
   assert.equal(next("fiscalResult").textContent, "—");
 });
