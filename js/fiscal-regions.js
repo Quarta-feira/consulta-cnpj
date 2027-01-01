@@ -40,6 +40,13 @@
       scope: "Estadual",
       rates: [
         {
+          year: 2027,
+          value: "5,1669",
+          source:
+            "https://sefaz.es.gov.br/vrte-tera-valor-de-r-5-1669-no-espirito-santo-em-2027",
+          reference: "Decreto 6.546-R/2026 • SEFAZ-ES",
+        },
+        {
           year: 2026,
           value: "4,9383",
           ...vrteEs,
@@ -83,6 +90,7 @@
       location: "Estado do Rio Grande do Sul",
       scope: "Estadual",
       rates: [
+        { year: 2027, value: "29,7654", ...upfRs },
         { year: 2026, value: "28,3264", ...upfRs },
         { year: 2025, value: "27,1300", ...upfRs },
         { year: 2024, value: "25,9097", ...upfRs },
@@ -155,6 +163,13 @@
       scope: "Estadual",
       rates: [
         {
+          year: 2027,
+          value: "6,60208",
+          source:
+            "https://www.ce.gov.br/2026/12/31/sefaz-ce-divulga-valor-da-ufirce-para-2027/",
+          reference: "IN SEFAZ 125/2026 • DOE 16/12/2026",
+        },
+        {
           year: 2026,
           value: "6,29872",
           source:
@@ -205,6 +220,13 @@
       location: "Estado de Alagoas",
       scope: "Estadual",
       rates: [
+        {
+          year: 2027,
+          value: "39,53",
+          source: "https://www.legisweb.com.br/legislacao/?id=507229",
+          reference:
+            "IN SEFAZ 97/2026 • DOE 29/12/2026 • reprodução LegisWeb",
+        },
         {
           year: 2026,
           value: "37,62",
@@ -260,6 +282,13 @@
       location: "Estado do Piauí",
       scope: "Estadual",
       rates: [
+        {
+          year: 2027,
+          value: "5,19",
+          source: "https://www.legisweb.com.br/legislacao/?id=506132",
+          reference:
+            "Decreto 24.879/2026 • DOE 14/12/2026 • reprodução LegisWeb",
+        },
         {
           year: 2026,
           value: "4,95",

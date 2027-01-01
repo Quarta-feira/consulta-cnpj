@@ -107,6 +107,7 @@
       location: "Estado de São Paulo",
       scope: "Estadual",
       rates: [
+        { year: 2027, value: "40,07", ...saoPaulo },
         { year: 2026, value: "38,42", ...saoPaulo },
         { year: 2025, value: "37,02", ...saoPaulo },
         { year: 2024, value: "35,36", ...saoPaulo },
@@ -187,6 +188,12 @@
       location: "Passo Fundo",
       scope: "Municipal",
       rates: [
+        {
+          year: 2027,
+          value: "5,3315",
+          source: "https://www.pmpf.rs.gov.br/iptu/perguntas-frequentes/",
+          reference: "Decreto 159/2026 • Prefeitura de Passo Fundo",
+        },
         { year: 2026, value: "5,1214", ...passoFundo },
         { year: 2025, value: "4,8732", ...passoFundo },
         { year: 2024, value: "4,6869", ...passoFundo },

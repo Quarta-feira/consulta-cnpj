@@ -35,7 +35,8 @@
           year: 2027,
           value: "5,2122",
           source: "https://www.legisweb.com.br/legislacao/?id=506999",
-          reference: "Resolução SEFAZ 935/2026 • DOE 28/12/2026",
+          reference:
+            "Resolução SEFAZ 935/2026 • DOE 28/12/2026 • reprodução LegisWeb",
         },
         { year: 2026, value: "4,9604", ...rioHistory },
         { year: 2025, value: "4,7508", ...rioHistory },

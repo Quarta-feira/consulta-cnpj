@@ -94,6 +94,8 @@ const mirrors = new Map([
   ["upfal 2021", "LegisWeb"],
   ["upfal 2022", "LegisWeb"],
   ["upfal 2025", "LegisWeb"],
+  ["upfal 2027", "LegisWeb"],
+  ["ufr-pi 2027", "LegisWeb"],
   ["ufm-manaus 2026", "LegisWeb"],
   ["ufm-manaus 2027", "LegisWeb"],
 ]);
@@ -146,14 +148,22 @@ test("cotações do exercício 2026 conferem com os atos oficiais", () => {
   });
 });
 
-test("UFMs de Porto Alegre e Manaus usam as cotações de 2027", () => {
-  for (const [id, value] of [
-    ["ufm-porto-alegre", "6,3208"],
-    ["ufm-manaus", "159,34"],
-  ]) {
-    const rate = baseById[id].rates.find((entry) => entry.year === 2027);
-    assert.equal(rate?.value, value, id);
-  }
+test("bases fora do Rio usam as cotações oficiais de 2027", () => {
+  const valores2027 = Object.fromEntries(
+    regions.map((base) => [
+      base.id,
+      base.rates.find((rate) => rate.year === 2027)?.value,
+    ]),
+  );
+  assert.deepEqual(valores2027, {
+    "vrte-es": "5,1669",
+    "upf-rs": "29,7654",
+    "ufm-porto-alegre": "6,3208",
+    ufirce: "6,60208",
+    upfal: "39,53",
+    "ufr-pi": "5,19",
+    "ufm-manaus": "159,34",
+  });
 });
 
 test("UFIRCE de 2022 preserva as cinco casas decimais", () => {
@@ -165,8 +175,8 @@ test("UFIRCE de 2022 preserva as cinco casas decimais", () => {
 
 test("séries de tabela contínua cobrem todos os exercícios publicados", () => {
   const cobertura = {
-    "vrte-es": [2026, 1997],
-    "upf-rs": [2026, 2000],
+    "vrte-es": [2027, 1997],
+    "upf-rs": [2027, 2000],
     "ufm-porto-alegre": [2027, 2009],
   };
   for (const [id, [ultimo, primeiro]] of Object.entries(cobertura)) {
@@ -181,12 +191,12 @@ test("candidatos com atos avulsos listam apenas exercícios comprovados", () => 
   const exercicios = Object.fromEntries(
     regions.map((base) => [base.id, base.rates.map((rate) => rate.year)]),
   );
-  assert.deepEqual(exercicios.ufirce, [2026, 2025, 2024, 2023, 2022, 2021]);
+  assert.deepEqual(exercicios.ufirce, [2027, 2026, 2025, 2024, 2023, 2022, 2021]);
   assert.deepEqual(
     exercicios.upfal,
-    [2026, 2025, 2024, 2023, 2022, 2021, 2020],
+    [2027, 2026, 2025, 2024, 2023, 2022, 2021, 2020],
   );
-  assert.deepEqual(exercicios["ufr-pi"], [2026, 2025, 2024]);
+  assert.deepEqual(exercicios["ufr-pi"], [2027, 2026, 2025, 2024]);
   assert.deepEqual(
     exercicios["ufm-manaus"],
     [2027, 2026, 2025, 2024, 2023, 2022],
