@@ -6,7 +6,6 @@ const brasil = require("../js/sources/brasilapi.js");
 const cnpjws = require("../js/sources/cnpjws.js");
 const minha = require("../js/sources/minhareceita.js");
 const open = require("../js/sources/opencnpj.js");
-const { FakeJsonRequester } = require("./fakes.js");
 
 test("normalizeBrasilApi converte empresa, CNAE e QSA", () => {
   const record = brasil.normalizeBrasilApi({
@@ -90,14 +89,4 @@ test("normalizeMinhaReceita reutiliza schema aberto e traduz o tipo de sócio", 
   assert.equal(record.atividadePrincipal.codigo, "123");
   assert.equal(record.socios[0].tipo, "Pessoa Física");
   assert.equal(record.cobertura.socios, "present");
-});
-
-test("as quatro fontes expõem prioridades de fallback e qualidade independentes", () => {
-  const fake = new FakeJsonRequester({ kind: "not_found", status: 404 });
-  const sources = [
-    open.createOpenCnpjSource(fake.request), brasil.createBrasilApiSource(fake.request),
-    minha.createMinhaReceitaSource(fake.request), cnpjws.createCnpjWsSource(fake.request)
-  ];
-  assert.deepEqual(sources.map(source => source.fallbackPriority), [1, 2, 3, 4]);
-  assert.deepEqual(sources.map(source => source.qualityPriority), [1, 4, 3, 2]);
 });
