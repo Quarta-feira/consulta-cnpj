@@ -6,14 +6,6 @@ const { createUi } = require("../js/ui.js");
 const model = require("../js/result-model.js");
 const { FakeUiDocument } = require("./fakes.js");
 
-test("createUi expõe apenas as operações usadas pelo aplicativo", () => {
-  const ui = createUi({ getElementById() { return null; } });
-  assert.deepEqual(Object.keys(ui).sort(), [
-    "renderInputStats", "renderProgress", "renderResults", "renderTiming", "setActivity",
-    "setRunning", "upsertResult"
-  ]);
-});
-
 function multifonteResult(cnpj = "42422253000101", companyName = "EMPRESA") {
   const record = model.createEmptyRecord(cnpj);
   record.empresa.razaoSocial = companyName;

@@ -12,6 +12,15 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Cache pip and pre-commit
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-4.3.0-${{ hashFiles('.pre-commit-config.yaml') }}
+          restore-keys: |
+            pre-commit-${{ runner.os }}-4.3.0-
       - name: Prepare pre-commit
         run: |
           python3 -m venv "$RUNNER_TEMP/pc"
